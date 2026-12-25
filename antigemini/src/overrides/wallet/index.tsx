@@ -930,8 +930,6 @@ function AntigeminiWalletPage({
               <span>充能积分永久有效</span>
               <span>·</span>
               <span>会员等级永久不掉级</span>
-              <span>·</span>
-              <span>7 天未用余额支持原路退</span>
             </div>
           </CardStaggerContainer>
         </SectionPageLayout.Content>
@@ -1127,7 +1125,7 @@ function AntigeminiWalletPage({
         </div>
 
         <div className='text-muted-foreground flex items-center justify-between border-t pt-3 text-[11px]'>
-          <span>7 天未用余额随时原路退</span>
+          <span>积分永久有效 · 核销即时到账</span>
           <span>当前身份：{member.tier.name}</span>
         </div>
       </Dialog>
