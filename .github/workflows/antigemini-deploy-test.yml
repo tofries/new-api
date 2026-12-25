@@ -1,0 +1,81 @@
+name: AntiGemini Web Auto Deploy to Test
+
+on:
+  push:
+    branches:
+      - antigemini
+    paths:
+      - 'antigemini/**'
+      - 'web/**'
+      - '.github/workflows/antigemini-deploy-test.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-test-antigemini-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy-test:
+    name: Build & Deploy Memphis Frontend to test.antigemini.com
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - name: Checkout antigemini branch
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm & Node.js 22
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-newapi-${{ runner.os }}-${{ hashFiles('web/package.json', 'antigemini/package.json') }}
+          restore-keys: |
+            pnpm-newapi-${{ runner.os }}-
+
+      - name: Install dependencies & build antigemini frontend
+        run: |
+          pnpm config set store-dir ~/.local/share/pnpm/store
+          cd web
+          pnpm --config.manage-package-manager-versions=false --config.package-manager-strict=false install --no-lockfile
+          cd ../antigemini
+          pnpm install --no-lockfile
+          pnpm build
+
+      - name: Configure restricted web-only SSH key
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_TEST_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.DEPLOY_TEST_WEB_SSH_KEY }}" > ~/.ssh/deploy_test_web_key
+          chmod 600 ~/.ssh/deploy_test_web_key
+
+      - name: Stream dist/ to test.antigemini.com
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_TEST_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_TEST_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_TEST_USER }}
+        run: |
+          tar -C antigemini/dist -czf - . \
+          | ssh -i ~/.ssh/deploy_test_web_key \
+                -p "${DEPLOY_PORT}" \
+                -o BatchMode=yes \
+                -o StrictHostKeyChecking=yes \
+                -o UserKnownHostsFile=~/.ssh/known_hosts \
+                "${DEPLOY_USER}@${DEPLOY_HOST}" deploy-web-test
+
+      - name: Verify public https://test.antigemini.com/
+        run: |
+          CODE="$(curl -fsS -o /dev/null -w '%{http_code}' --max-time 15 https://test.antigemini.com/)"
+          echo "Public https://test.antigemini.com/ -> HTTP ${CODE}"
+          test "$CODE" = "200"

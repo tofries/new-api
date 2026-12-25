@@ -1,0 +1,14 @@
+{
+  "name": "antigemini-new-api-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd ../web && ./node_modules/.bin/rsbuild dev -c ../antigemini/rsbuild.config.ts",
+    "build": "cd ../web && ./node_modules/.bin/rsbuild build -c ../antigemini/rsbuild.config.ts",
+    "preview": "cd ../web && ./node_modules/.bin/rsbuild preview -c ../antigemini/rsbuild.config.ts"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0"
+  }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google" content="notranslate" />
+
+    <title>反基米 AntiGemini</title>
+    <meta name="title" content="反基米 AntiGemini" />
+    <meta
+      name="description"
+      content="反基米 AntiGemini — 不用懂 API Key，装好启动器登录即用，每天签到领积分。"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <!-- AntiGemini: scrub stale legacy New API branding from localStorage & default to light mode -->
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('newapi:theme:v1:mode')
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light'
+          if (saved !== 'dark' && saved !== 'light') {
+            localStorage.setItem('newapi:theme:v1:mode', 'light')
+          }
+          document.documentElement.classList.add(theme)
+
+          var stRaw = localStorage.getItem('status')
+          if (stRaw) {
+            var st = JSON.parse(stRaw)
+            var stChanged = false
+            if (!st.system_name || st.system_name === 'New API') {
+              st.system_name = '反基米 AntiGemini'
+              stChanged = true
+            }
+            if (!st.logo || st.logo === '/logo.png') {
+              st.logo = '/brand/app-icon.svg'
+              stChanged = true
+            }
+            if (stChanged) localStorage.setItem('status', JSON.stringify(st))
+          }
+
+          var cfgRaw = localStorage.getItem('system-config-storage')
+          if (cfgRaw) {
+            var cfg = JSON.parse(cfgRaw)
+            var cChanged = false
+            if (cfg && cfg.state && cfg.state.config) {
+              if (!cfg.state.config.systemName || cfg.state.config.systemName === 'New API') {
+                cfg.state.config.systemName = '反基米 AntiGemini'
+                cChanged = true
+              }
+              if (!cfg.state.config.logo || cfg.state.config.logo === '/logo.png') {
+                cfg.state.config.logo = '/brand/app-icon.svg'
+                cfg.state.loadedLogoUrl = '/brand/app-icon.svg'
+                cChanged = true
+              }
+            }
+            if (cChanged) localStorage.setItem('system-config-storage', JSON.stringify(cfg))
+          }
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+
+  <body>
+    <div id="root" translate="no" class="notranslate"></div>
+  </body>
+</html>

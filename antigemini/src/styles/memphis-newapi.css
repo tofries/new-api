@@ -1,0 +1,917 @@
+/*
+ * AntiGemini Memphis Design System for New-API Console & Auth Pages
+ *
+ * Zero-upstream-edit theme layer: overrides New-API semantic CSS variables and
+ * shadcn/Base UI `data-slot` primitives without touching any file in `../web/`.
+ */
+
+@import '../../../web/src/styles/index.css';
+@source "..";
+
+@font-face {
+  font-family: 'AG Display';
+  src: url('../../public/fonts/ag-display-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   1. Memphis Light Palette (Default)
+   ========================================================================== */
+:root {
+  --ag-ink: #111111;
+  --ag-paper: #f2f4f8;
+  --ag-pink: #ff7eb6;
+  --ag-yellow: #ffd23f;
+  --ag-teal: #22c3b5;
+  --ag-blue: #2d4bff;
+  --ag-lilac: #b79cff;
+  --ag-orange: #ff8a24;
+  --ag-border-w: 2px;
+  --ag-shadow-color: #111111;
+
+  --radius: 0.9rem;
+  --app-header-height: 3.5rem;
+
+  --background: #f2f4f8;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+
+  /* Cobalt blue ensures high contrast for text links, icons, and focus rings */
+  --primary: #2d4bff;
+  --primary-foreground: #ffffff;
+  --secondary: #fff4c2;
+  --secondary-foreground: #111111;
+  --muted: #e9edf4;
+  --muted-foreground: #4b5563;
+  --accent: #ffe6f2;
+  --accent-foreground: #111111;
+
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --success: #0d9488;
+  --success-foreground: #ffffff;
+  --warning: #ff8a24;
+  --warning-foreground: #111111;
+  --info: #2d4bff;
+  --info-foreground: #ffffff;
+  --neutral: #6b7280;
+  --neutral-foreground: #ffffff;
+
+  --border: #111111;
+  --input: #111111;
+  --ring: #2d4bff;
+
+  --chart-1: #2d4bff;
+  --chart-2: #ff7eb6;
+  --chart-3: #22c3b5;
+  --chart-4: #ff8a24;
+  --chart-5: #b79cff;
+  --overview-accent-1: #2d4bff;
+  --overview-accent-2: #22c3b5;
+  --overview-accent-3: #ff7eb6;
+
+  --sidebar: #f8f9fc;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #ffd23f;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #ffd23f;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #111111;
+  --sidebar-ring: #2d4bff;
+
+  --skeleton-base: #e5e9f0;
+  --skeleton-highlight: #f3f5f9;
+  --table-row: #ffffff;
+  --table-header: #eef1f7;
+  --table-header-hover: #e3e8f2;
+  --table-disabled: #f0f2f7;
+  --table-disabled-hover: #e6eaf2;
+  --table-disabled-border: #cfd6e3;
+}
+
+/* ==========================================================================
+   2. Neo-Memphis Dark Mode (when user switches theme toggle to Dark)
+   ========================================================================== */
+.dark {
+  --ag-ink: #f7f1e5;
+  --ag-paper: #161822;
+  --ag-shadow-color: #06070b;
+
+  --background: #161822;
+  --foreground: #f7f1e5;
+  --card: #1f2230;
+  --card-foreground: #f7f1e5;
+  --popover: #242838;
+  --popover-foreground: #f7f1e5;
+
+  --primary: #ffd23f;
+  --primary-foreground: #111111;
+  --secondary: #2d3145;
+  --secondary-foreground: #f7f1e5;
+  --muted: #262a3a;
+  --muted-foreground: #b8b1a3;
+  --accent: #332744;
+  --accent-foreground: #ffd23f;
+
+  --destructive: #fb7185;
+  --destructive-foreground: #111111;
+  --success: #2dd4bf;
+  --success-foreground: #111111;
+  --warning: #ff9f43;
+  --warning-foreground: #111111;
+  --info: #60a5fa;
+  --info-foreground: #111111;
+
+  --border: #434966;
+  --input: #52597a;
+  --ring: #ffd23f;
+
+  --chart-1: #ffd23f;
+  --chart-2: #ff7eb6;
+  --chart-3: #22c3b5;
+  --chart-4: #ff8a24;
+  --chart-5: #b79cff;
+
+  --sidebar: #131520;
+  --sidebar-foreground: #f7f1e5;
+  --sidebar-primary: #ffd23f;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #2c2f44;
+  --sidebar-accent-foreground: #ffd23f;
+  --sidebar-border: #3a405a;
+  --sidebar-ring: #ffd23f;
+
+  --skeleton-base: #262a3a;
+  --skeleton-highlight: #32374c;
+  --table-row: #1f2230;
+  --table-header: #282c3f;
+  --table-header-hover: #32374f;
+  --table-disabled: #1b1d29;
+  --table-disabled-hover: #232636;
+  --table-disabled-border: #3a405a;
+}
+
+/* ==========================================================================
+   3. Global Canvas & Selection
+   ========================================================================== */
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: #ff7eb6;
+  color: #111111;
+}
+
+/* Brand logo tone toggle helper */
+.ag-logo-dark {
+  display: none;
+}
+.dark .ag-logo-light {
+  display: none;
+}
+.dark .ag-logo-dark {
+  display: inline-block;
+}
+
+/* Link style inside Memphis homepage nav */
+.mp-links .mp-nav-link {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.mp-links .mp-nav-link:hover {
+  text-decoration: underline wavy var(--orange) 2px;
+  text-underline-offset: 6px;
+}
+
+/* ==========================================================================
+   4. Memphis Auth Shell (/sign-in, /sign-up, /register, /otp, /reset)
+   ========================================================================== */
+.ag-auth-shell {
+  --ink: #111111;
+  --paper: #f2f4f8;
+  --pink: #ff7eb6;
+  --yellow: #ffd23f;
+  --teal: #22c3b5;
+  --blue: #2d4bff;
+  --lilac: #b79cff;
+  --orange: #ff8a24;
+  --lx: 0px;
+  --ly: 0px;
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  background-color: var(--background);
+}
+
+.ag-auth-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--background);
+  border-bottom: 3px solid var(--border);
+}
+
+.ag-auth-nav-in {
+  width: min(1160px, 100% - 40px);
+  height: 68px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ag-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.14s ease;
+}
+
+.ag-auth-brand:hover {
+  transform: translateY(-2px);
+}
+
+.ag-auth-main {
+  position: relative;
+  z-index: 10;
+  min-height: calc(100svh - 68px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 20px 56px;
+}
+
+.ag-auth-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+.ag-auth-cat {
+  position: absolute;
+  right: 22px;
+  bottom: calc(100% - 14px);
+  width: 162px;
+  z-index: 5;
+  overflow: visible;
+}
+
+.ag-auth-card {
+  position: relative;
+  z-index: 10;
+  border-radius: 24px;
+  padding: 32px;
+  background-color: var(--card);
+  border: 3px solid var(--border);
+  box-shadow: 9px 9px 0 var(--ag-shadow-color);
+}
+
+.dark .ag-auth-card {
+  border-color: #ffd23f;
+  box-shadow: 9px 9px 0 #06070b;
+}
+
+.ag-auth-card h2 {
+  font-family: 'AG Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 900;
+}
+
+@media (max-width: 520px) {
+  .ag-auth-main {
+    padding: 102px 16px 40px;
+  }
+  .ag-auth-card {
+    padding: 24px 20px;
+  }
+  .ag-auth-cat {
+    width: 132px;
+    right: 16px;
+    bottom: calc(100% - 12px);
+  }
+}
+
+/* ==========================================================================
+   5. Memphis Console Primitives (Applied to all New-API console & public pages)
+   ========================================================================== */
+
+/* Top Console Header */
+[data-slot='sidebar-wrapper'] > header {
+  background-color: var(--sidebar);
+  border-bottom: 2.5px solid var(--border);
+}
+
+/* Highlight top-bar launcher download entry as a Memphis yellow pill */
+[data-slot='sidebar-wrapper'] > header nav a[href='/download'] {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #ffd23f;
+  color: #111111 !important;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0 var(--ag-shadow-color);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.12s ease;
+}
+
+[data-slot='sidebar-wrapper'] > header nav a[href='/download']:hover {
+  background-color: #ffdc66;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ag-shadow-color);
+}
+
+/* Sidebar Shell & Active Pill */
+[data-slot='sidebar-wrapper'] [data-slot='sidebar-container'] {
+  border-right: 2.5px solid var(--border) !important;
+}
+
+[data-slot='sidebar-inner'] {
+  background-color: var(--sidebar);
+}
+
+[data-slot='sidebar-group-label'] {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted-foreground);
+}
+
+[data-slot='sidebar-group-label']:empty {
+  display: none;
+}
+
+[data-slot='sidebar-menu-button'] {
+  border-radius: 11px;
+  border: 2px solid transparent;
+  font-weight: 600;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+[data-slot='sidebar-menu-button']:hover:not([data-active]) {
+  background-color: var(--secondary);
+  border-color: color-mix(in srgb, var(--border) 35%, transparent);
+}
+
+[data-slot='sidebar-menu-button'][data-active] {
+  background-color: #ffd23f !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111;
+  font-weight: 700;
+}
+
+.dark [data-slot='sidebar-menu-button'][data-active] {
+  background-color: #ffd23f !important;
+  color: #111111 !important;
+  border-color: #ffd23f !important;
+  box-shadow: 3px 3px 0 #06070b;
+}
+
+[data-slot='sidebar-menu-button'][data-active] svg {
+  color: #111111 !important;
+}
+
+/* Main Console Canvas: cool mist gray-blue with crisp dot grid */
+[data-slot='sidebar-inset'] {
+  background-color: var(--background);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 7.5%, transparent) 1.1px,
+    transparent 1.1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Page Titles */
+[data-slot='sidebar-inset'] h1,
+[data-slot='sidebar-inset'] h2,
+[data-slot='card-title'] {
+  font-family: 'AG Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+/* Cards: crisp Memphis ink stroke + offset hard shadow */
+[data-slot='card'] {
+  background-color: var(--card);
+  border: 2.5px solid var(--border) !important;
+  box-shadow: 5px 5px 0 var(--ag-shadow-color) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  border-radius: 16px;
+}
+
+/* Nested cards stay lighter to avoid double heavy frames */
+[data-slot='card'] [data-slot='card'] {
+  border-width: 2px !important;
+  box-shadow: 3px 3px 0 var(--ag-shadow-color) !important;
+  border-radius: 12px;
+}
+
+/* Buttons: Memphis tactile primary yellow CTA, crisp outline, calm ghost */
+[data-slot='button'] {
+  border-radius: 11px;
+  font-weight: 700;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.12s ease;
+}
+
+/* Primary solid buttons -> Signature Memphis Yellow + ink border + hard shadow */
+[data-slot='button'].bg-primary {
+  background-color: #ffd23f !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 3px 3px 0 var(--ag-shadow-color);
+}
+
+[data-slot='button'].bg-primary:hover:not(:disabled) {
+  background-color: #ffdc66 !important;
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--ag-shadow-color);
+}
+
+[data-slot='button'].bg-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ag-shadow-color);
+}
+
+/* Outline buttons */
+[data-slot='button'].border-border {
+  background-color: var(--card);
+  border: 2px solid var(--border) !important;
+  box-shadow: 2.5px 2.5px 0 var(--ag-shadow-color);
+}
+
+[data-slot='button'].border-border:hover:not(:disabled) {
+  background-color: var(--secondary);
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0 var(--ag-shadow-color);
+}
+
+[data-slot='button'].border-border:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ag-shadow-color);
+}
+
+/* Compact filter/toolbar buttons stay crisp without heavy shadows */
+[data-slot='button'].border-border:is(.h-6, .h-7) {
+  border-width: 1.5px !important;
+  box-shadow: 1.5px 1.5px 0 var(--ag-shadow-color);
+}
+
+/* Secondary buttons */
+[data-slot='button'].bg-secondary {
+  background-color: #ffe3f0;
+  color: #111111;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0 var(--ag-shadow-color);
+}
+
+.dark [data-slot='button'].bg-secondary {
+  background-color: #362848;
+  color: #f7f1e5;
+  border-color: #b79cff;
+}
+
+/* Destructive buttons */
+[data-slot='button'].text-destructive {
+  border: 1.5px solid color-mix(in srgb, var(--destructive) 55%, transparent);
+}
+
+/* Inputs, Textareas, Selects */
+[data-slot='input'],
+[data-slot='textarea'],
+[data-slot='select-trigger'] {
+  background-color: var(--card) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 10px;
+}
+
+[data-slot='input']:focus-visible,
+[data-slot='textarea']:focus-visible,
+[data-slot='select-trigger']:focus-visible {
+  border-color: var(--ring) !important;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ring) 35%, transparent);
+}
+
+/* Tabs */
+[data-slot='tabs-list'] {
+  background-color: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+[data-slot='tabs-trigger'][data-active],
+[data-slot='tabs-trigger'][aria-selected='true'] {
+  background-color: #ff7eb6 !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+  border-radius: 8px;
+  font-weight: 700;
+  box-shadow: none !important;
+}
+
+/* Badges */
+[data-slot='badge'] {
+  border: 1.5px solid var(--border);
+  font-weight: 700;
+}
+
+/* Dialogs, Sheets, Popovers, Dropdowns, Command Palette */
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'],
+[data-slot='sheet-content'],
+[data-slot='popover-content'],
+[data-slot='dropdown-menu-content'],
+[data-slot='select-content'],
+[data-slot='command-dialog'] {
+  background-color: var(--popover) !important;
+  border: 2.5px solid var(--border) !important;
+  box-shadow: 7px 7px 0 var(--ag-shadow-color) !important;
+}
+
+/* Tables: strong outer frame, candy header, clean subtle row hairlines */
+[data-slot='table-container'] {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--card);
+  overflow: auto;
+}
+
+[data-slot='table-header'] {
+  background-color: var(--table-header);
+  border-bottom: 2px solid var(--border);
+}
+
+[data-slot='table-head'] {
+  font-weight: 800;
+  color: var(--foreground);
+}
+
+[data-slot='table-row'] {
+  border-bottom-color: color-mix(in srgb, var(--border) 18%, transparent);
+}
+
+[data-slot='table-body'] [data-slot='table-row']:hover {
+  background-color: color-mix(in srgb, #ffd23f 16%, var(--card));
+}
+
+/* Public pages header (e.g. /pricing, /about, /rankings) */
+body > #root header nav.rounded-2xl {
+  background-color: var(--background) !important;
+  border: 2.5px solid var(--border) !important;
+  box-shadow: 4px 4px 0 var(--ag-shadow-color) !important;
+  backdrop-filter: none !important;
+}
+
+/* Sonner Toasts */
+[data-sonner-toast] {
+  border: 2.5px solid var(--border) !important;
+  box-shadow: 5px 5px 0 var(--ag-shadow-color) !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================================
+   6. Restrained Membership Tier Badges & Recharge Shelf Cards
+   ========================================================================== */
+.ag-tier-badge {
+  border: 1.5px solid currentColor;
+  line-height: 1.3;
+}
+
+.ag-tier-badge[data-member-tier='normal'] {
+  background-color: #f4f6fa;
+  color: #374151;
+  border-color: #9ca3af;
+}
+.ag-tier-badge[data-member-tier='silver'] {
+  background-color: #eef2f6;
+  color: #334155;
+  border-color: #64748b;
+}
+.ag-tier-badge[data-member-tier='gold'] {
+  background-color: #fef6dc;
+  color: #854d0e;
+  border-color: #ca8a04;
+}
+.ag-tier-badge[data-member-tier='platinum'] {
+  background-color: #e8f4fc;
+  color: #075985;
+  border-color: #0284c7;
+}
+.ag-tier-badge[data-member-tier='diamond'] {
+  background-color: #e5edff;
+  color: #1e40af;
+  border-color: #2563eb;
+}
+.ag-tier-badge[data-member-tier='blackgold'] {
+  background-color: #18181b;
+  color: #f4cf6d;
+  border-color: #d4a63a;
+}
+.ag-tier-badge[data-member-tier='blackdiamond'] {
+  background-color: #151226;
+  color: #e9d5ff;
+  border-color: #a78bfa;
+}
+
+.dark .ag-tier-badge[data-member-tier='normal'] {
+  background-color: #262a3a;
+  color: #d1d5db;
+  border-color: #4b5563;
+}
+.dark .ag-tier-badge[data-member-tier='silver'] {
+  background-color: #272d3d;
+  color: #e2e8f0;
+  border-color: #64748b;
+}
+.dark .ag-tier-badge[data-member-tier='gold'] {
+  background-color: #362a12;
+  color: #fcd34d;
+  border-color: #b45309;
+}
+.dark .ag-tier-badge[data-member-tier='platinum'] {
+  background-color: #122a3a;
+  color: #7dd3fc;
+  border-color: #0284c7;
+}
+.dark .ag-tier-badge[data-member-tier='diamond'] {
+  background-color: #162247;
+  color: #93c5fd;
+  border-color: #3b82f6;
+}
+
+/* Compact member status panel inside Wallet asset bar */
+.ag-member-strip {
+  background-color: #f8f9fc;
+  border-color: color-mix(in srgb, var(--border) 28%, transparent);
+}
+.ag-member-strip[data-member-panel='blackgold'] {
+  background-color: #faf7ef;
+  border-color: #c89f3c;
+}
+.ag-member-strip[data-member-panel='blackdiamond'] {
+  background-color: #f6f3fd;
+  border-color: #7c5fd4;
+}
+.dark .ag-member-strip {
+  background-color: #1a1d2b;
+  border-color: var(--border);
+}
+.ag-member-progress {
+  background-color: #111111;
+}
+.ag-member-strip[data-member-panel='gold'] .ag-member-progress,
+.ag-member-strip[data-member-panel='blackgold'] .ag-member-progress {
+  background-color: #ca8a04;
+}
+.ag-member-strip[data-member-panel='platinum'] .ag-member-progress {
+  background-color: #0284c7;
+}
+.ag-member-strip[data-member-panel='diamond'] .ag-member-progress {
+  background-color: #2d4bff;
+}
+.ag-member-strip[data-member-panel='blackdiamond'] .ag-member-progress {
+  background-color: #7c3aed;
+}
+.dark .ag-member-progress {
+  background-color: #ffd23f;
+}
+
+/* Recharge SKU Cards: 5-card podium — center ¥38 elevated protagonist, 4 calm flanking siblings */
+.ag-sku-card {
+  background-color: color-mix(in srgb, var(--card) 92%, var(--background));
+  border: 1.5px solid color-mix(in srgb, var(--border) 22%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--ag-shadow-color) 10%, transparent);
+}
+
+.ag-sku-card:hover {
+  background-color: var(--card);
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--ag-shadow-color) 20%, transparent);
+}
+
+.ag-sku-card-featured {
+  background-color: #fffdf5;
+  border: 2.5px solid var(--border);
+  box-shadow: 6px 6px 0 var(--ag-shadow-color);
+  z-index: 2;
+}
+
+.dark .ag-sku-card-featured {
+  background-color: #24273a;
+  border-color: #ffd23f;
+  box-shadow: 6px 6px 0 #06070b;
+}
+
+.ag-sku-card-selected {
+  background-color: var(--card);
+  border: 2.5px solid var(--border);
+  transform: translateY(-3px);
+  box-shadow: 6px 6px 0 var(--ag-shadow-color);
+}
+
+.ag-sku-card-featured.ag-sku-card-selected {
+  background-color: #fffcf0;
+  border: 2.5px solid var(--border);
+  transform: translateY(-4px);
+  box-shadow: 7px 7px 0 var(--ag-shadow-color);
+}
+
+.dark .ag-sku-card-selected,
+.dark .ag-sku-card-featured.ag-sku-card-selected {
+  background-color: #272b40;
+  border-color: #ffd23f;
+  box-shadow: 7px 7px 0 #06070b;
+}
+
+/* Understated obsidian-yellow crown bar exclusively on the center ¥38 card */
+.ag-sku-crown {
+  background-color: #111111;
+  color: #ffd23f;
+  border-bottom: 2px solid #111111;
+}
+
+.dark .ag-sku-crown {
+  background-color: #ffd23f;
+  color: #111111;
+  border-bottom-color: #ffd23f;
+}
+
+.ag-subtle-platinum-pill {
+  background-color: #e8f4fc;
+  color: #075985;
+  border: 1px solid #bae6fd;
+}
+
+.dark .ag-subtle-platinum-pill {
+  background-color: rgba(2, 132, 199, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* Restrained top-right extra bonus badge ("额外 +17%" / "额外 +42%") */
+.ag-extra-pill {
+  background-color: #eef6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.ag-extra-pill-featured {
+  background-color: #111111;
+  color: #ffd23f;
+  border: 1px solid #111111;
+}
+
+.dark .ag-extra-pill {
+  background-color: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.dark .ag-extra-pill-featured {
+  background-color: #ffd23f;
+  color: #111111;
+  border-color: #ffd23f;
+}
+
+/* Prominent yet calm total-bonus block (2a: largest visual anchor for total bonus %) */
+.ag-gift-strip {
+  background-color: #eef9f4;
+  color: #0f6848;
+  border: 1px solid #c3e8d8;
+}
+
+.ag-gift-strip-featured {
+  background-color: #ffe88a;
+  color: #111111;
+  border: 1.5px solid #111111;
+  box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.18);
+}
+
+.dark .ag-gift-strip {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.dark .ag-gift-strip-featured {
+  background-color: rgba(255, 210, 63, 0.2);
+  color: #fde68a;
+  border-color: #ffd23f;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='button'],
+  [data-slot='sidebar-menu-button'],
+  .ag-sku-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   VIP Membership Center — Meituan / Ctrip Inspired Metallic Tier Cards
+   ========================================================================== */
+.ag-vip-tab-active {
+  background-color: #ffd23f;
+  color: #111111;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.dark .ag-vip-tab-active {
+  background-color: #ffd23f;
+  color: #111111;
+  border-color: #ffd23f;
+  box-shadow: 2px 2px 0 #05060a;
+}
+
+.ag-vip-hero-card {
+  border-color: var(--border);
+  box-shadow: 5px 5px 0 var(--ag-shadow-color);
+}
+
+.ag-vip-hero-normal {
+  background: linear-gradient(135deg, #ffffff 0%, #eef2f7 100%);
+  color: #111827;
+}
+
+.ag-vip-hero-silver {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #eef2f6 100%);
+  color: #1e293b;
+}
+
+.ag-vip-hero-gold {
+  background: linear-gradient(135deg, #fffbeb 0%, #fde68a 60%, #fef3c7 100%);
+  color: #451a03;
+}
+
+.ag-vip-hero-platinum {
+  background: linear-gradient(135deg, #f0f9ff 0%, #cce8fb 58%, #e0f2fe 100%);
+  color: #0c4a6e;
+}
+
+.ag-vip-hero-diamond {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ddd6fe 58%, #ede9fe 100%);
+  color: #3b0764;
+}
+
+.ag-vip-hero-blackgold {
+  background: linear-gradient(135deg, #171412 0%, #2c2214 60%, #1a1510 100%);
+  color: #fde68a;
+  border-color: #d97706;
+}
+
+.ag-vip-hero-blackdiamond {
+  background: linear-gradient(135deg, #0f1322 0%, #1e1b4b 58%, #15192e 100%);
+  color: #e0e7ff;
+  border-color: #818cf8;
+}
+
+.dark .ag-vip-hero-normal {
+  background: linear-gradient(135deg, #1d2130 0%, #252a3d 100%);
+  color: #f1f5f9;
+}
+
+.dark .ag-vip-hero-silver {
+  background: linear-gradient(135deg, #1e2532 0%, #2c3547 100%);
+  color: #e2e8f0;
+}
+
+.dark .ag-vip-hero-gold {
+  background: linear-gradient(135deg, #2b2210 0%, #44310f 100%);
+  color: #fde68a;
+}
+
+.dark .ag-vip-hero-platinum {
+  background: linear-gradient(135deg, #112536 0%, #173752 100%);
+  color: #bae6fd;
+}
+
+.dark .ag-vip-hero-diamond {
+  background: linear-gradient(135deg, #211838 0%, #312357 100%);
+  color: #ddd6fe;
+}

@@ -1,0 +1,830 @@
+import { useQuery } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
+
+import { api } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth-store'
+
+/**
+ * V5 Dual-Track Membership & Composable Real-Time Bonus Model
+ * - Surface recharge anchor: ¥1 = 100 积分
+ * - Transparent API settlement: 145 积分 = $1.00 official API quota (500,000 quota units)
+ * - Virtual reference FX: 1 USD = ¥7.25 -> raw ¥1=100 pts equals exact 2.00 折 (0.200x)
+ * - Composable Bonus Architecture (evaluated against post-purchase tier `resultingTier`):
+ *   Total Bonus = (a) Member Base Bonus (0% → +24%, applies even on ¥6)
+ *               + (b) Tier Extra Bonus (¥6: 0%, ¥18: +17%, ¥38/¥68/¥98: +42%)
+ *               + (c) Activity Bonus (e.g. 72h OTO leapfrog to Diamond +58%)
+ *               + (d) Upgrade Gift Points (folded into total bonus % & points for clear comparison)
+ */
+export const POINTS_PER_USD = 145
+export const VIRTUAL_USD_TO_CNY = 7.25
+export const DEFAULT_QUOTA_PER_UNIT = 500000
+
+export type MemberTierCode =
+  | 'normal'
+  | 'silver'
+  | 'gold'
+  | 'platinum'
+  | 'diamond'
+  | 'blackgold'
+  | 'blackdiamond'
+
+export interface MemberTierSpec {
+  code: MemberTierCode
+  group: string
+  level: number
+  name: string
+  shortName: string
+  /** Growth points threshold (¥1 paid = +1, invite rewards also add growth) */
+  threshold: number
+  /** One-time bonus points granted upon first reaching this tier */
+  upgradeGift: number
+  /** Built-in member base bonus % on ALL tiers (including ¥6): 0, 4, 8, 12, 16, 20, 24 */
+  memberBonusPct: number
+  /** Combined full-tier recharge bonus % on ¥38/¥68/¥98 (memberBonusPct + 42): 42 → 66 */
+  bonusPct: number
+  /** Consumption multiplier via New-API GroupRatio */
+  consumeRatio: number
+  /** Short Chinese discount label, e.g. '98 折' */
+  consumeDiscountLabel: string
+  /** Daily & 7-day check-in rules for VIP Center */
+  checkinDailyDesc: string
+  checkinDay7Chest: number
+  checkinWeeklyMax: number
+  /** Channel & exclusive VIP perks */
+  channelPerk: string
+  exclusivePerk: string
+  /** Concise signature perk shown in wallet & overview */
+  perkSummary: string
+  /** Whether this tier unlocks 7-day check-in chest */
+  unlocksCheckinChest: boolean
+  /** Badge visual preset */
+  tone: 'neutral' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'blackgold' | 'blackdiamond'
+}
+
+export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
+  {
+    code: 'normal',
+    group: 'default',
+    level: 1,
+    name: '普通会员',
+    shortName: '普通',
+    threshold: 0,
+    upgradeGift: 0,
+    memberBonusPct: 0,
+    bonusPct: 42,
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '原价',
+    checkinDailyDesc: '固定 10 分/天（月封 150 分）',
+    checkinDay7Chest: 0,
+    checkinWeeklyMax: 70,
+    channelPerk: '标准共享算力池',
+    exclusivePerk: '凭邀请码注册即领 300 积分（一杯奶茶算力）',
+    perkSummary: '标准共享池 · 透明计费',
+    unlocksCheckinChest: false,
+    tone: 'neutral',
+  },
+  {
+    code: 'silver',
+    group: 'silver',
+    level: 2,
+    name: '白银会员',
+    shortName: '白银',
+    threshold: 6,
+    upgradeGift: 100,
+    memberBonusPct: 4,
+    bonusPct: 46,
+    consumeRatio: 0.99,
+    consumeDiscountLabel: '99 折',
+    checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
+    checkinDay7Chest: 80,
+    checkinWeeklyMax: 200,
+    channelPerk: '标准共享算力池',
+    exclusivePerk: '解锁 72h 追单活动与 7 天连签宝箱（周领 200 分）',
+    perkSummary: '全站消耗 99 折 · 解锁 72h 追单活动',
+    unlocksCheckinChest: true,
+    tone: 'silver',
+  },
+  {
+    code: 'gold',
+    group: 'gold',
+    level: 3,
+    name: '黄金会员',
+    shortName: '黄金',
+    threshold: 38,
+    upgradeGift: 250,
+    memberBonusPct: 8,
+    bonusPct: 50,
+    consumeRatio: 0.98,
+    consumeDiscountLabel: '98 折',
+    checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
+    checkinDay7Chest: 80,
+    checkinWeeklyMax: 200,
+    channelPerk: '标准高可用算力池',
+    exclusivePerk: '大档合计 +50% 满额加赠 · 邀请首充全额返利',
+    perkSummary: '全站消耗 98 折 · 解锁 7 天满签宝箱',
+    unlocksCheckinChest: true,
+    tone: 'gold',
+  },
+  {
+    code: 'platinum',
+    group: 'platinum',
+    level: 4,
+    name: '铂金会员',
+    shortName: '铂金',
+    threshold: 88,
+    upgradeGift: 450,
+    memberBonusPct: 12,
+    bonusPct: 54,
+    consumeRatio: 0.96,
+    consumeDiscountLabel: '96 折',
+    checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
+    checkinDay7Chest: 120,
+    checkinWeeklyMax: 240,
+    channelPerk: '优先排队通道',
+    exclusivePerk: '解锁启动器黑金热敏小票皮肤 · 宝箱升级至 +120 分',
+    perkSummary: '全站消耗 96 折 · 解锁黑金热敏小票皮肤',
+    unlocksCheckinChest: true,
+    tone: 'platinum',
+  },
+  {
+    code: 'diamond',
+    group: 'diamond',
+    level: 5,
+    name: '钻石会员',
+    shortName: '钻石',
+    threshold: 168,
+    upgradeGift: 800,
+    memberBonusPct: 16,
+    bonusPct: 58,
+    consumeRatio: 0.94,
+    consumeDiscountLabel: '94 折',
+    checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
+    checkinDay7Chest: 120,
+    checkinWeeklyMax: 240,
+    channelPerk: '优先排队通道',
+    exclusivePerk: '全站 94 折高阶消耗 · 晋级一次性领 +800 积分',
+    perkSummary: '全站消耗 94 折 · 高阶加成直通',
+    unlocksCheckinChest: true,
+    tone: 'diamond',
+  },
+  {
+    code: 'blackgold',
+    group: 'blackgold',
+    level: 6,
+    name: '黑金会员',
+    shortName: '黑金',
+    threshold: 328,
+    upgradeGift: 1200,
+    memberBonusPct: 20,
+    bonusPct: 62,
+    consumeRatio: 0.91,
+    consumeDiscountLabel: '91 折',
+    checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
+    checkinDay7Chest: 180,
+    checkinWeeklyMax: 300,
+    channelPerk: '免费接入防降智小班池',
+    exclusivePerk: '低并发防降智小班池 · 周满签 300 分（一杯奶茶）',
+    perkSummary: '全站消耗 91 折 · 免费接入防降智小班池',
+    unlocksCheckinChest: true,
+    tone: 'blackgold',
+  },
+  {
+    code: 'blackdiamond',
+    group: 'blackdiamond',
+    level: 7,
+    name: '黑钻会员',
+    shortName: '黑钻',
+    threshold: 588,
+    upgradeGift: 2000,
+    memberBonusPct: 24,
+    bonusPct: 66,
+    consumeRatio: 0.88,
+    consumeDiscountLabel: '88 折',
+    checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
+    checkinDay7Chest: 180,
+    checkinWeeklyMax: 300,
+    channelPerk: '顶配极速通道 + 独享月卡优先配额',
+    exclusivePerk: '最高 +66% 充能加赠 + 88 折消耗 · 累计 4,800 晋级礼',
+    perkSummary: '全站消耗 88 折 · 顶配极速通道与优先配额',
+    unlocksCheckinChest: true,
+    tone: 'blackdiamond',
+  },
+] as const
+
+export const TIER_MAP: Record<MemberTierCode, MemberTierSpec> = Object.fromEntries(
+  MEMBERSHIP_TIERS.map((tier) => [tier.code, tier]),
+) as Record<MemberTierCode, MemberTierSpec>
+
+export type RechargeSkuCode =
+  | 'card_6'
+  | 'card_18'
+  | 'card_38'
+  | 'card_68'
+  | 'card_98'
+
+export interface RechargeSkuSpec {
+  code: RechargeSkuCode
+  name: string
+  subtitle: string
+  priceCny: number
+  basePoints: number
+  /** Extra tier bonus % shown in top-right badge (¥6: 0, ¥18: +17%, ¥38/¥68/¥98: +42%) */
+  extraBonusPct: number
+  featured?: boolean
+  featuredTag?: string
+  subtleTag?: string
+}
+
+export const RECHARGE_SKUS: readonly RechargeSkuSpec[] = [
+  {
+    code: 'card_6',
+    name: '体验卡',
+    subtitle: '轻装试水，享会员基础加赠',
+    priceCny: 6,
+    basePoints: 600,
+    extraBonusPct: 0,
+  },
+  {
+    code: 'card_18',
+    name: '课设卡',
+    subtitle: '应付单次常规作业',
+    priceCny: 18,
+    basePoints: 1800,
+    extraBonusPct: 17,
+  },
+  {
+    code: 'card_38',
+    name: '熬夜主力卡',
+    subtitle: '满额额外加赠起充档',
+    priceCny: 38,
+    basePoints: 3800,
+    extraBonusPct: 42,
+    featured: true,
+    featuredTag: '主推 · 多数同学选择',
+  },
+  {
+    code: 'card_68',
+    name: '囤货卡',
+    subtitle: '同享满额额外加赠',
+    priceCny: 68,
+    basePoints: 6800,
+    extraBonusPct: 42,
+  },
+  {
+    code: 'card_98',
+    name: '进阶直通卡',
+    subtitle: '一步升铂金，满额加赠',
+    priceCny: 98,
+    basePoints: 9800,
+    extraBonusPct: 42,
+  },
+] as const
+
+export interface BonusReasonItem {
+  id: 'member' | 'sku' | 'activity' | 'upgrade'
+  label: string
+  /** Formatted percentage contribution, e.g. '+8%' or '+9.2%' */
+  pctLabel: string
+  points: number
+  tone: 'default' | 'sku' | 'activity' | 'upgrade'
+}
+
+export interface ComputedSkuOffer {
+  sku: RechargeSkuSpec
+  priceCny: number
+  basePoints: number
+  memberBonusPct: number
+  memberBonusPoints: number
+  skuExtraBonusPct: number
+  skuExtraBonusPoints: number
+  activityBonusPct: number
+  activityBonusPoints: number
+  cornerExtraPct: number
+  rechargeBonusPoints: number
+  unlockedTiers: MemberTierSpec[]
+  upgradeGiftTotal: number
+  totalBonusPoints: number
+  totalBonusPct: number
+  grandTotalPoints: number
+  reasons: BonusReasonItem[]
+  isOtoApplied: boolean
+  effectiveUsd: number
+  virtualFold: number
+  growthGain: number
+  resultingTier: MemberTierSpec
+}
+
+export interface GrowthLedgerItem {
+  id: number
+  event_type: string
+  growth_delta: number
+  points_delta: number
+  price_cny: number
+  sku_code: string | null
+  tier_after: string
+  title: string
+  detail: string
+  created_at: string
+}
+
+export interface RecommendedUpgradePath {
+  targetTierCode: MemberTierCode
+  targetTierName: string
+  gapGrowth: number
+  recommendedSkuCode: RechargeSkuCode
+  recommendedSkuName: string
+  recommendedSkuPriceCny: number
+  coversInOnePurchase: boolean
+  invitesNeededFor38: number
+}
+
+export interface RemoteMembershipSnapshot {
+  userId: number
+  username: string
+  displayName: string
+  memberNo: string
+  tierCode: MemberTierCode
+  growthPoints: number
+  totalPaidCny: number
+  inviteGrowthPoints: number
+  progressPct: number
+  pointsToNext: number
+  claimedGiftTiers: MemberTierCode[]
+  oto: {
+    active: boolean
+    used: boolean
+    expiresAt: string | null
+    remainingHours: number
+  }
+  recommendedUpgrade: RecommendedUpgradePath | null
+  recentLedger: GrowthLedgerItem[]
+}
+
+export function formatBonusPct(pct: number): string {
+  const rounded = Math.round(pct * 10) / 10
+  return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`
+}
+
+export function getTierByCode(code?: string | null): MemberTierSpec {
+  if (!code) return TIER_MAP.normal
+  const normalized = code.trim().toLowerCase().replace(/[\s_-]+/g, '')
+  const aliases: Record<string, MemberTierCode> = {
+    default: 'normal',
+    normal: 'normal',
+    silver: 'silver',
+    vip1: 'silver',
+    gold: 'gold',
+    vip2: 'gold',
+    platinum: 'platinum',
+    vip3: 'platinum',
+    diamond: 'diamond',
+    vip4: 'diamond',
+    blackgold: 'blackgold',
+    vip5: 'blackgold',
+    blackdiamond: 'blackdiamond',
+    vip6: 'blackdiamond',
+  }
+  const matched = aliases[normalized]
+  return matched ? TIER_MAP[matched] : TIER_MAP.normal
+}
+
+export function getTierByGrowth(growthPoints: number): MemberTierSpec {
+  let current = MEMBERSHIP_TIERS[0]
+  for (const tier of MEMBERSHIP_TIERS) {
+    if (growthPoints >= tier.threshold) {
+      current = tier
+    }
+  }
+  return current
+}
+
+export function getNextTier(tier: MemberTierSpec): MemberTierSpec | null {
+  const idx = MEMBERSHIP_TIERS.findIndex((t) => t.code === tier.code)
+  if (idx < 0 || idx >= MEMBERSHIP_TIERS.length - 1) return null
+  return MEMBERSHIP_TIERS[idx + 1]
+}
+
+export function buildRecommendedUpgradeForGap(
+  targetTier: MemberTierSpec,
+  growthPoints: number,
+): RecommendedUpgradePath {
+  const gapGrowth = Math.max(0, targetTier.threshold - growthPoints)
+  const exactSku =
+    RECHARGE_SKUS.find((s) => s.priceCny >= gapGrowth) ??
+    RECHARGE_SKUS[RECHARGE_SKUS.length - 1]
+  const invitesNeededFor38 = Math.max(1, Math.ceil(gapGrowth / 15))
+  return {
+    targetTierCode: targetTier.code,
+    targetTierName: targetTier.name,
+    gapGrowth,
+    recommendedSkuCode: exactSku.code,
+    recommendedSkuName: exactSku.name,
+    recommendedSkuPriceCny: exactSku.priceCny,
+    coversInOnePurchase: exactSku.priceCny >= gapGrowth,
+    invitesNeededFor38,
+  }
+}
+
+export function computeSkuOffer(
+  currentTier: MemberTierSpec,
+  currentGrowth: number,
+  sku: RechargeSkuSpec,
+  otoActive: boolean,
+  claimedGiftTiers?: readonly MemberTierCode[],
+): ComputedSkuOffer {
+  const effectiveGrowth = Math.max(currentGrowth, currentTier.threshold)
+  const growthGain = sku.priceCny
+  const nextGrowth = effectiveGrowth + growthGain
+  const resultingTier = getTierByGrowth(nextGrowth)
+
+  const claimedSet = claimedGiftTiers ? new Set(claimedGiftTiers) : null
+  const unlockedTiers = MEMBERSHIP_TIERS.filter((t) =>
+    claimedSet
+      ? t.level > 1 && t.level <= resultingTier.level && !claimedSet.has(t.code)
+      : t.level > currentTier.level && t.level <= resultingTier.level,
+  )
+  const upgradeGiftTotal = unlockedTiers.reduce((sum, t) => sum + t.upgradeGift, 0)
+
+  const memberBonusPct = resultingTier.memberBonusPct
+  const memberBonusPoints = Math.round((sku.basePoints * memberBonusPct) / 100)
+
+  const skuExtraBonusPct = sku.extraBonusPct
+  const skuExtraBonusPoints = Math.round((sku.basePoints * skuExtraBonusPct) / 100)
+
+  let isOtoApplied = false
+  let activityBonusPct = 0
+  if (
+    sku.code === 'card_38' &&
+    otoActive &&
+    resultingTier.level < TIER_MAP.diamond.level
+  ) {
+    isOtoApplied = true
+    activityBonusPct = Math.max(
+      0,
+      TIER_MAP.diamond.memberBonusPct - resultingTier.memberBonusPct,
+    )
+  }
+  const activityBonusPoints = Math.round((sku.basePoints * activityBonusPct) / 100)
+
+  const cornerExtraPct = skuExtraBonusPct + activityBonusPct
+  const rechargeBonusPoints =
+    memberBonusPoints + skuExtraBonusPoints + activityBonusPoints
+
+  const totalBonusPoints = rechargeBonusPoints + upgradeGiftTotal
+  const totalBonusPct =
+    sku.basePoints > 0
+      ? Math.round(((totalBonusPoints / sku.basePoints) * 100) * 10) / 10
+      : 0
+  const grandTotalPoints = sku.basePoints + totalBonusPoints
+
+  const reasons: BonusReasonItem[] = []
+  if (memberBonusPoints > 0) {
+    reasons.push({
+      id: 'member',
+      label: `${resultingTier.shortName}会员基础`,
+      pctLabel: `+${formatBonusPct(memberBonusPct)}`,
+      points: memberBonusPoints,
+      tone: 'default',
+    })
+  }
+  if (skuExtraBonusPoints > 0) {
+    reasons.push({
+      id: 'sku',
+      label: sku.code === 'card_38' ? '主力档额外加赠' : '档位额外加赠',
+      pctLabel: `+${formatBonusPct(skuExtraBonusPct)}`,
+      points: skuExtraBonusPoints,
+      tone: 'sku',
+    })
+  }
+  if (activityBonusPoints > 0) {
+    reasons.push({
+      id: 'activity',
+      label: '72h 追单活动',
+      pctLabel: `+${formatBonusPct(activityBonusPct)}`,
+      points: activityBonusPoints,
+      tone: 'activity',
+    })
+  }
+  if (upgradeGiftTotal > 0) {
+    const upgradePct = (upgradeGiftTotal / sku.basePoints) * 100
+    reasons.push({
+      id: 'upgrade',
+      label:
+        unlockedTiers.length > 1
+          ? `连升${resultingTier.shortName}礼金`
+          : `升${resultingTier.shortName}礼金`,
+      pctLabel: `+${formatBonusPct(upgradePct)}`,
+      points: upgradeGiftTotal,
+      tone: 'upgrade',
+    })
+  }
+
+  const activeRatio = resultingTier.consumeRatio
+  const effectiveUsd = grandTotalPoints / POINTS_PER_USD / activeRatio
+  const virtualFold = (sku.priceCny / (effectiveUsd * VIRTUAL_USD_TO_CNY)) * 10
+
+  return {
+    sku,
+    priceCny: sku.priceCny,
+    basePoints: sku.basePoints,
+    memberBonusPct,
+    memberBonusPoints,
+    skuExtraBonusPct,
+    skuExtraBonusPoints,
+    activityBonusPct,
+    activityBonusPoints,
+    cornerExtraPct,
+    rechargeBonusPoints,
+    unlockedTiers,
+    upgradeGiftTotal,
+    totalBonusPoints,
+    totalBonusPct,
+    grandTotalPoints,
+    reasons,
+    isOtoApplied,
+    effectiveUsd,
+    virtualFold,
+    growthGain,
+    resultingTier,
+  }
+}
+
+export function quotaToPoints145(
+  quota: number,
+  quotaPerUnit = DEFAULT_QUOTA_PER_UNIT,
+): number {
+  if (!quota || quota <= 0) return 0
+  const raw = (quota / (quotaPerUnit || DEFAULT_QUOTA_PER_UNIT)) * POINTS_PER_USD
+  if (raw > 0 && raw < 1) return Number(raw.toFixed(1))
+  return Math.round(raw)
+}
+
+export function quotaToUsd(
+  quota: number,
+  quotaPerUnit = DEFAULT_QUOTA_PER_UNIT,
+): number {
+  if (!quota || quota <= 0) return 0
+  return quota / (quotaPerUnit || DEFAULT_QUOTA_PER_UNIT)
+}
+
+/* ==========================================================================
+   Growth Backend API Client (`/api/ag/*`) — Graceful Fallback when Offline
+   ========================================================================== */
+export async function fetchGrowthMembership(): Promise<RemoteMembershipSnapshot | null> {
+  try {
+    const res = await api.get('/api/ag/membership', {
+      skipErrorHandler: true,
+    })
+    const body = res?.data as
+      | { success?: boolean; data?: RemoteMembershipSnapshot }
+      | undefined
+    if (body?.success && body.data) {
+      return body.data
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+export type GrowthRedeemResult =
+  | {
+      status: 'redeemed'
+      message: string
+      grandTotalPoints: number
+      resultingTierCode: MemberTierCode
+      upgradeGiftTotal: number
+    }
+  | { status: 'fallback' }
+  | { status: 'error'; message: string }
+
+export async function redeemGrowthCode(code: string): Promise<GrowthRedeemResult> {
+  try {
+    const res = await api.post(
+      '/api/ag/recharge/redeem',
+      { code },
+      { skipErrorHandler: true },
+    )
+    const body = res?.data as
+      | {
+          success?: boolean
+          code?: string
+          message?: string
+          data?: {
+            grandTotalPoints?: number
+            resultingTierCode?: MemberTierCode
+            upgradeGiftTotal?: number
+          }
+        }
+      | undefined
+
+    if (body?.success && body.data) {
+      return {
+        status: 'redeemed',
+        message: body.message || '充能成功！积分已实时到账',
+        grandTotalPoints: Number(body.data.grandTotalPoints || 0),
+        resultingTierCode: body.data.resultingTierCode || 'normal',
+        upgradeGiftTotal: Number(body.data.upgradeGiftTotal || 0),
+      }
+    }
+    if (body?.code === 'FALLBACK_NEWAPI') {
+      return { status: 'fallback' }
+    }
+    return { status: 'error', message: body?.message || '卡密核销失败' }
+  } catch (err) {
+    const status = (err as { response?: { status?: number; data?: { code?: string; message?: string } } })?.response?.status
+    const errData = (err as { response?: { data?: { code?: string; message?: string } } })?.response?.data
+    if (status === 404 || errData?.code === 'FALLBACK_NEWAPI') {
+      return { status: 'fallback' }
+    }
+    if (status === 409) {
+      return { status: 'error', message: errData?.message || '该充能卡密已被核销' }
+    }
+    return { status: 'fallback' }
+  }
+}
+
+/* ==========================================================================
+   Dev-Only Local Member Tier Preview Store (Tree-shaken out in production)
+   ========================================================================== */
+export interface DevPreviewState {
+  tierOverride: MemberTierCode | null
+  otoActive: boolean
+  otoRemainingHours: number
+}
+
+const DEV_STORAGE_KEY = 'ag:dev-member-preview:v1'
+
+function readInitialDevPreview(): DevPreviewState {
+  if (!import.meta.env.DEV || typeof window === 'undefined') {
+    return { tierOverride: null, otoActive: false, otoRemainingHours: 68 }
+  }
+  const params = new URLSearchParams(window.location.search)
+  const urlTier = params.get('tier')
+  const urlOto = params.get('oto')
+  if (urlTier || urlOto) {
+    const tierOverride = urlTier ? getTierByCode(urlTier).code : null
+    const otoActive = urlOto === '1' || urlOto === 'true'
+    return { tierOverride, otoActive, otoRemainingHours: 68 }
+  }
+  try {
+    const raw = window.localStorage.getItem(DEV_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DevPreviewState>
+      return {
+        tierOverride:
+          parsed.tierOverride && parsed.tierOverride in TIER_MAP
+            ? parsed.tierOverride
+            : null,
+        otoActive: Boolean(parsed.otoActive),
+        otoRemainingHours: Number(parsed.otoRemainingHours || 68),
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return { tierOverride: null, otoActive: false, otoRemainingHours: 68 }
+}
+
+let devPreviewSnapshot: DevPreviewState = readInitialDevPreview()
+const devPreviewListeners = new Set<() => void>()
+
+export function setDevMemberPreview(patch: Partial<DevPreviewState>) {
+  if (!import.meta.env.DEV) return
+  devPreviewSnapshot = { ...devPreviewSnapshot, ...patch }
+  try {
+    window.localStorage.setItem(DEV_STORAGE_KEY, JSON.stringify(devPreviewSnapshot))
+  } catch {
+    // ignore
+  }
+  for (const listener of devPreviewListeners) {
+    listener()
+  }
+}
+
+export function useDevMemberPreview(): DevPreviewState {
+  return useSyncExternalStore(
+    (cb) => {
+      devPreviewListeners.add(cb)
+      return () => devPreviewListeners.delete(cb)
+    },
+    () => devPreviewSnapshot,
+    () => devPreviewSnapshot,
+  )
+}
+
+export interface ResolvedMemberState {
+  tier: MemberTierSpec
+  nextTier: MemberTierSpec | null
+  growthPoints: number
+  totalPaidCny: number
+  inviteGrowthPoints: number
+  progressPct: number
+  pointsToNext: number
+  memberNo: string
+  otoActive: boolean
+  otoRemainingHours: number
+  claimedGiftTiers: MemberTierCode[]
+  recentLedger: GrowthLedgerItem[]
+  recommendedUpgrade: RecommendedUpgradePath | null
+  backendConnected: boolean
+  isLoadingRemote: boolean
+  isPreviewing: boolean
+}
+
+export function useMemberState(): ResolvedMemberState {
+  const user = useAuthStore((s) => s.auth.user)
+  const preview = useDevMemberPreview()
+
+  const { data: remote, isLoading: isLoadingRemote } = useQuery({
+    queryKey: ['ag-membership', user?.id ?? 'anon'],
+    queryFn: fetchGrowthMembership,
+    enabled: Boolean(user?.id),
+    staleTime: 30_000,
+    retry: false,
+  })
+
+  const realTier = remote
+    ? getTierByCode(remote.tierCode)
+    : getTierByCode(user?.group)
+  const isPreviewing = import.meta.env.DEV && preview.tierOverride !== null
+  const tier =
+    isPreviewing && preview.tierOverride ? TIER_MAP[preview.tierOverride] : realTier
+  const nextTier = getNextTier(tier)
+
+  const growthPoints = isPreviewing
+    ? tier.threshold
+    : remote
+      ? Math.max(Number(remote.growthPoints || 0), realTier.threshold)
+      : realTier.threshold
+
+  const totalPaidCny = isPreviewing
+    ? tier.threshold
+    : Number(remote?.totalPaidCny || 0)
+  const inviteGrowthPoints = isPreviewing
+    ? 0
+    : Number(remote?.inviteGrowthPoints || 0)
+
+  const progressPct = nextTier
+    ? Math.min(
+        100,
+        Math.max(
+          0,
+          Math.round(
+            ((growthPoints - tier.threshold) /
+              Math.max(1, nextTier.threshold - tier.threshold)) *
+              100,
+          ),
+        ),
+      )
+    : 100
+
+  const pointsToNext = nextTier ? Math.max(0, nextTier.threshold - growthPoints) : 0
+  const numericId = Number(user?.id || remote?.userId || 0)
+  const memberNo =
+    remote?.memberNo ||
+    (numericId > 0 ? `NO.${String(numericId).padStart(4, '0')}` : 'NO.0001')
+
+  const otoActive = isPreviewing
+    ? Boolean(preview.otoActive) && tier.level < TIER_MAP.diamond.level
+    : Boolean(
+        (remote?.oto?.active || (import.meta.env.DEV && preview.otoActive)) &&
+          tier.level < TIER_MAP.diamond.level,
+      )
+  const otoRemainingHours =
+    !isPreviewing && remote?.oto?.active
+      ? remote.oto.remainingHours
+      : preview.otoRemainingHours
+
+  const claimedGiftTiers: MemberTierCode[] = isPreviewing
+    ? MEMBERSHIP_TIERS.filter((t) => t.level > 1 && t.level <= tier.level).map(
+        (t) => t.code,
+      )
+    : remote?.claimedGiftTiers ??
+      MEMBERSHIP_TIERS.filter((t) => t.level > 1 && t.level <= tier.level).map(
+        (t) => t.code,
+      )
+
+  const recommendedUpgrade = nextTier
+    ? buildRecommendedUpgradeForGap(nextTier, growthPoints)
+    : null
+
+  return {
+    tier,
+    nextTier,
+    growthPoints,
+    totalPaidCny,
+    inviteGrowthPoints,
+    progressPct,
+    pointsToNext,
+    memberNo,
+    otoActive,
+    otoRemainingHours,
+    claimedGiftTiers,
+    recentLedger: remote?.recentLedger ?? [],
+    recommendedUpgrade,
+    backendConnected: Boolean(remote),
+    isLoadingRemote,
+    isPreviewing,
+  }
+}
