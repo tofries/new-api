@@ -367,7 +367,7 @@ export function formatBonusPct(pct: number): string {
 
 export function getTierByCode(code?: string | null): MemberTierSpec {
   if (!code) return TIER_MAP.normal
-  const normalized = code.trim().toLowerCase().replace(/[\s_-]+/g, '')
+  const normalized = code.trim().toLowerCase().replaceAll(/[\s_-]+/g, '')
   const aliases: Record<string, MemberTierCode> = {
     default: 'normal',
     normal: 'normal',
@@ -411,7 +411,8 @@ export function buildRecommendedUpgradeForGap(
   const gapGrowth = Math.max(0, targetTier.threshold - growthPoints)
   const exactSku =
     RECHARGE_SKUS.find((s) => s.priceCny >= gapGrowth) ??
-    RECHARGE_SKUS[RECHARGE_SKUS.length - 1]
+    RECHARGE_SKUS.at(-1) ??
+    RECHARGE_SKUS[0]
   const invitesNeededFor38 = Math.max(1, Math.ceil(gapGrowth / 15))
   return {
     targetTierCode: targetTier.code,
@@ -618,7 +619,10 @@ export async function redeemGrowthCode(code: string): Promise<GrowthRedeemResult
         }
       | undefined
 
-    if (body?.success && body.data) {
+    if (!body || typeof body !== 'object' || typeof body.success !== 'boolean') {
+      return { status: 'fallback' }
+    }
+    if (body.success && body.data) {
       return {
         status: 'redeemed',
         message: body.message || '充能成功！积分已实时到账',
@@ -627,10 +631,10 @@ export async function redeemGrowthCode(code: string): Promise<GrowthRedeemResult
         upgradeGiftTotal: Number(body.data.upgradeGiftTotal || 0),
       }
     }
-    if (body?.code === 'FALLBACK_NEWAPI') {
+    if (body.code === 'FALLBACK_NEWAPI') {
       return { status: 'fallback' }
     }
-    return { status: 'error', message: body?.message || '卡密核销失败' }
+    return { status: 'error', message: body.message || '卡密核销失败' }
   } catch (err) {
     const status = (err as { response?: { status?: number; data?: { code?: string; message?: string } } })?.response?.status
     const errData = (err as { response?: { data?: { code?: string; message?: string } } })?.response?.data
@@ -752,11 +756,12 @@ export function useMemberState(): ResolvedMemberState {
     isPreviewing && preview.tierOverride ? TIER_MAP[preview.tierOverride] : realTier
   const nextTier = getNextTier(tier)
 
-  const growthPoints = isPreviewing
-    ? tier.threshold
-    : remote
-      ? Math.max(Number(remote.growthPoints || 0), realTier.threshold)
-      : realTier.threshold
+  let growthPoints = realTier.threshold
+  if (isPreviewing) {
+    growthPoints = tier.threshold
+  } else if (remote) {
+    growthPoints = Math.max(Number(remote.growthPoints || 0), realTier.threshold)
+  }
 
   const totalPaidCny = isPreviewing
     ? tier.threshold

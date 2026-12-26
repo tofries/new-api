@@ -16,9 +16,10 @@ import {
   Star,
   Ticket,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
+import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
 import { SectionPageLayout } from '@/components/layout'
 import {
@@ -73,6 +74,17 @@ import {
   useMemberState,
   type RechargeSkuCode,
 } from '../../memphis/membership'
+
+const PURCHASE_LINKS_BY_PRICE_CNY: Readonly<Record<number, string>> = {
+  6: 'https://wzyp.cn/item/vb52ff',
+  18: 'https://wzyp.cn/item/plbkxz',
+  38: 'https://wzyp.cn/item/djl6nj',
+  68: 'https://wzyp.cn/item/ynbk8w',
+}
+
+const WECHAT_PAYMENT_ID_BY_PRICE_CNY: Readonly<Record<number, string>> = {
+  98: 'cs2ch9',
+}
 
 interface WalletProps {
   initialShowHistory?: boolean
@@ -132,6 +144,7 @@ function AntigeminiWalletPage({
     return 'card_38'
   })
   const [growthRedeeming, setGrowthRedeeming] = useState(false)
+  const redeemInFlightRef = useRef(false)
   const [billingDialogOpen, setBillingDialogOpen] = useState(false)
   const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false)
   const [redemptionCode, setRedemptionCode] = useState('')
@@ -218,6 +231,9 @@ function AntigeminiWalletPage({
     () => offers.find((o) => o.sku.code === selectedSkuCode) ?? offers[2],
     [offers, selectedSkuCode],
   )
+  const purchaseUrl = PURCHASE_LINKS_BY_PRICE_CNY[selectedOffer.priceCny]
+  const wechatPaymentId = WECHAT_PAYMENT_ID_BY_PRICE_CNY[selectedOffer.priceCny]
+  const hasCustomCheckoutGuide = Boolean(purchaseUrl || wechatPaymentId)
 
   const effectiveUser = user ?? (authUser as unknown as UserWalletData | null)
   const currentQuota = effectiveUser?.quota ?? 0
@@ -237,6 +253,7 @@ function AntigeminiWalletPage({
       topupInfo.waffo_pay_methods.length > 0,
   )
   const redemptionEnabled = topupInfo?.enable_redemption !== false
+  const isRedeeming = redeeming || growthRedeeming
 
   const selectedTopupUsd = Math.max(
     1,
@@ -244,40 +261,48 @@ function AntigeminiWalletPage({
   )
 
   const handleRedeem = async (codeValue: string, onSuccess?: () => void) => {
+    if (redeemInFlightRef.current || redeeming || growthRedeeming) {
+      return
+    }
     const trimmed = codeValue.trim()
     if (!trimmed) {
       toast.info('请输入兑换码或充能卡密')
       return
     }
-    setGrowthRedeeming(true)
+    redeemInFlightRef.current = true
     try {
-      const growthRes = await redeemGrowthCode(trimmed)
-      if (growthRes.status === 'redeemed') {
-        toast.success(growthRes.message)
+      setGrowthRedeeming(true)
+      try {
+        const growthRes = await redeemGrowthCode(trimmed)
+        if (growthRes.status === 'redeemed') {
+          toast.success(growthRes.message)
+          onSuccess?.()
+          await Promise.all([
+            fetchUser(),
+            queryClient.invalidateQueries({ queryKey: ['ag-membership'] }),
+            queryClient.invalidateQueries({ queryKey: ['ag-checkin-status'] }),
+            queryClient.invalidateQueries({ queryKey: ['ag-invite-summary'] }),
+          ])
+          return
+        }
+        if (growthRes.status === 'error') {
+          toast.error(growthRes.message)
+          return
+        }
+      } finally {
+        setGrowthRedeeming(false)
+      }
+
+      const ok = await redeemCode(trimmed)
+      if (ok) {
         onSuccess?.()
         await Promise.all([
           fetchUser(),
           queryClient.invalidateQueries({ queryKey: ['ag-membership'] }),
-          queryClient.invalidateQueries({ queryKey: ['ag-checkin-status'] }),
-          queryClient.invalidateQueries({ queryKey: ['ag-invite-summary'] }),
         ])
-        return
-      }
-      if (growthRes.status === 'error') {
-        toast.error(growthRes.message)
-        return
       }
     } finally {
-      setGrowthRedeeming(false)
-    }
-
-    const ok = await redeemCode(trimmed)
-    if (ok) {
-      onSuccess?.()
-      await Promise.all([
-        fetchUser(),
-        queryClient.invalidateQueries({ queryKey: ['ag-membership'] }),
-      ])
+      redeemInFlightRef.current = false
     }
   }
 
@@ -345,7 +370,7 @@ function AntigeminiWalletPage({
   }
 
   const handleOpenCheckout = () => {
-    if (hasOnlinePay && topupInfo) {
+    if (!hasCustomCheckoutGuide && hasOnlinePay && topupInfo) {
       void calculatePaymentAmount(
         selectedTopupUsd,
         getDefaultPaymentType(topupInfo),
@@ -355,6 +380,13 @@ function AntigeminiWalletPage({
   }
 
   const grandTotalPoints = selectedOffer.grandTotalPoints
+
+  let checkoutDescription = '明账结算，充能完成后积分实时到账主余额'
+  if (purchaseUrl) {
+    checkoutDescription = '付款后返回此窗口，在下方输入兑换码'
+  } else if (wechatPaymentId) {
+    checkoutDescription = '添加微信好友完成支付并获取兑换码后，在下方输入兑换'
+  }
 
   return (
     <>
@@ -517,14 +549,32 @@ function AntigeminiWalletPage({
                     const isSelected = offer.sku.code === selectedOffer.sku.code
                     const isFeatured = Boolean(offer.sku.featured)
                     const hasBonus = offer.totalBonusPoints > 0
-                    const dynamicSubtitle =
-                      offer.sku.code === 'card_6' && member.tier.level >= 2
-                        ? '小额补能，同享会员基础'
-                        : offer.sku.code === 'card_98' && member.tier.level >= 4
-                          ? offer.unlockedTiers.length > 0
-                            ? `一步升${offer.resultingTier.shortName}，满额加赠`
-                            : '大额储备，同享满额加赠'
-                          : offer.sku.subtitle
+                    let dynamicSubtitle = offer.sku.subtitle
+                    if (offer.sku.code === 'card_6' && member.tier.level >= 2) {
+                      dynamicSubtitle = '小额补能，同享会员基础'
+                    } else if (
+                      offer.sku.code === 'card_98' &&
+                      member.tier.level >= 4
+                    ) {
+                      dynamicSubtitle =
+                        offer.unlockedTiers.length > 0
+                          ? `一步升${offer.resultingTier.shortName}，满额加赠`
+                          : '大额储备，同享满额加赠'
+                    }
+
+                    let bonusStripClass = 'bg-muted/55 text-muted-foreground'
+                    if (hasBonus) {
+                      bonusStripClass = isFeatured
+                        ? 'ag-gift-strip-featured'
+                        : 'ag-gift-strip'
+                    }
+
+                    let footerHint = `成长值 +${offer.growthGain}`
+                    if (offer.unlockedTiers.length > 0) {
+                      footerHint = `升${offer.resultingTier.shortName} · 享${offer.resultingTier.consumeDiscountLabel}`
+                    } else if (offer.resultingTier.consumeRatio < 1) {
+                      footerHint = `消耗 ${offer.resultingTier.consumeDiscountLabel}`
+                    }
 
                     return (
                       <button
@@ -658,11 +708,7 @@ function AntigeminiWalletPage({
                               data-total-bonus={offer.sku.code}
                               className={cn(
                                 'mt-3 rounded-xl px-3 py-2.5',
-                                hasBonus
-                                  ? isFeatured
-                                    ? 'ag-gift-strip-featured'
-                                    : 'ag-gift-strip'
-                                  : 'bg-muted/55 text-muted-foreground',
+                                bonusStripClass,
                               )}
                             >
                               <div className='flex items-center justify-between gap-1 text-[11px] font-semibold opacity-85'>
@@ -766,13 +812,7 @@ function AntigeminiWalletPage({
                           {/* 底部极简基础锚点与等级说明 */}
                           <div className='text-muted-foreground mt-3 flex items-center justify-between gap-1 border-t pt-2 text-[10.5px] tabular-nums'>
                             <span>基础 {offer.basePoints.toLocaleString()}</span>
-                            <span className='truncate'>
-                              {offer.unlockedTiers.length > 0
-                                ? `升${offer.resultingTier.shortName} · 享${offer.resultingTier.consumeDiscountLabel}`
-                                : offer.resultingTier.consumeRatio < 1
-                                  ? `消耗 ${offer.resultingTier.consumeDiscountLabel}`
-                                  : `成长值 +${offer.growthGain}`}
-                            </span>
+                            <span className='truncate'>{footerHint}</span>
                           </div>
                         </div>
                       </button>
@@ -883,7 +923,7 @@ function AntigeminiWalletPage({
                         value={redemptionCode}
                         onChange={(e) => setRedemptionCode(e.target.value)}
                         placeholder='输入兑换码或充能卡密'
-                        disabled={!redemptionEnabled || redeeming || growthRedeeming}
+                        disabled={!redemptionEnabled || isRedeeming}
                         className='h-9 min-w-0 flex-1 font-mono text-xs sm:text-sm'
                       />
                       <Button
@@ -892,13 +932,12 @@ function AntigeminiWalletPage({
                         size='sm'
                         disabled={
                           !redemptionEnabled ||
-                          redeeming ||
-                          growthRedeeming ||
+                          isRedeeming ||
                           !redemptionCode.trim()
                         }
                         className='h-9 shrink-0 px-4'
                       >
-                        {redeeming || growthRedeeming ? (
+                        {isRedeeming ? (
                           <Loader2 className='size-4 animate-spin' />
                         ) : (
                           '立即兑换'
@@ -940,11 +979,52 @@ function AntigeminiWalletPage({
         open={checkoutDialogOpen}
         onOpenChange={setCheckoutDialogOpen}
         title={`充能确认 · ${selectedOffer.sku.name}`}
-        description='明账结算，充能完成后积分实时到账主余额'
+        description={checkoutDescription}
         contentClassName='max-sm:w-[calc(100vw-1.5rem)] sm:max-w-md'
         contentHeight='auto'
         bodyClassName='space-y-4'
       >
+        {purchaseUrl ? (
+          <div className='space-y-2 rounded-xl border p-3 text-sm'>
+            <p>
+              请先打开对应价格档位的链接，付款后返回此页面，在下方输入兑换码兑换。
+            </p>
+            <a
+              href={purchaseUrl}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-primary inline-flex items-center gap-1 font-semibold hover:underline'
+            >
+              打开 ¥{selectedOffer.priceCny} 商品链接{' '}
+              <ExternalLink className='size-3' />
+            </a>
+          </div>
+        ) : null}
+        {wechatPaymentId ? (
+          <div className='space-y-2 rounded-xl border p-3 text-sm'>
+            <p>
+              请先添加下方微信好友完成 ¥{selectedOffer.priceCny} 支付，获取兑换码后返回此页面，在下方输入兑换码兑换。
+            </p>
+            <div className='bg-muted/50 flex items-center justify-between gap-2 rounded-lg border px-3 py-2'>
+              <div className='min-w-0 text-xs'>
+                <span className='text-muted-foreground mr-1.5'>微信号：</span>
+                <code className='font-mono text-sm font-bold select-all'>
+                  {wechatPaymentId}
+                </code>
+              </div>
+              <CopyButton
+                value={wechatPaymentId}
+                variant='outline'
+                size='sm'
+                className='h-7 gap-1 px-2.5 text-xs'
+                iconClassName='size-3.5'
+                aria-label='复制微信号'
+              >
+                复制微信号
+              </CopyButton>
+            </div>
+          </div>
+        ) : null}
         <div className='bg-muted/45 space-y-2.5 rounded-xl border p-3.5 text-sm'>
           <div className='flex items-center justify-between'>
             <span className='text-muted-foreground'>实付金额</span>
@@ -989,7 +1069,7 @@ function AntigeminiWalletPage({
           </div>
         </div>
 
-        {hasOnlinePay && topupInfo?.pay_methods ? (
+        {!hasCustomCheckoutGuide && hasOnlinePay && topupInfo?.pay_methods ? (
           <div className='space-y-2'>
             <div className='text-muted-foreground text-xs font-semibold uppercase'>
               在线支付
@@ -1013,7 +1093,7 @@ function AntigeminiWalletPage({
           </div>
         ) : null}
 
-        {hasWaffoPay && topupInfo?.waffo_pay_methods ? (
+        {!hasCustomCheckoutGuide && hasWaffoPay && topupInfo?.waffo_pay_methods ? (
           <div className='space-y-2'>
             <div className='text-muted-foreground text-xs font-semibold uppercase'>
               Waffo 支付
@@ -1021,7 +1101,7 @@ function AntigeminiWalletPage({
             <div className='grid grid-cols-2 gap-2'>
               {topupInfo.waffo_pay_methods.map((method, idx) => (
                 <Button
-                  key={`${method.name}-${idx}`}
+                  key={`${method.name}-${method.payMethodType ?? ''}-${method.payMethodName ?? ''}`}
                   variant='outline'
                   disabled={!!paymentLoading}
                   onClick={() => void handleWaffoMethodSelect(method, idx)}
@@ -1037,7 +1117,8 @@ function AntigeminiWalletPage({
           </div>
         ) : null}
 
-        {topupInfo?.enable_creem_topup &&
+        {!hasCustomCheckoutGuide &&
+        topupInfo?.enable_creem_topup &&
         Array.isArray(topupInfo.creem_products) &&
         topupInfo.creem_products.length > 0 ? (
           <div className='space-y-2'>
@@ -1069,7 +1150,7 @@ function AntigeminiWalletPage({
               <KeyRound className='size-3.5' />
               使用「{selectedOffer.sku.name}」充能卡密核销
             </span>
-            {topupInfo?.topup_link ? (
+            {!hasCustomCheckoutGuide && topupInfo?.topup_link ? (
               <a
                 href={topupInfo.topup_link}
                 target='_blank'
@@ -1082,13 +1163,19 @@ function AntigeminiWalletPage({
             ) : null}
           </div>
 
-          {!hasOnlinePay && !hasWaffoPay ? (
+          {!hasCustomCheckoutGuide && !hasOnlinePay && !hasWaffoPay ? (
             <p className='text-muted-foreground text-xs leading-relaxed'>
               通过官方发卡或群内获取「¥{selectedOffer.priceCny} 通用充能码」，粘贴到下方即可按本单
               <strong className='text-foreground mx-0.5'>
                 {selectedOffer.resultingTier.name}
               </strong>
               实时权益到账。
+            </p>
+          ) : null}
+
+          {!redemptionEnabled ? (
+            <p className='text-muted-foreground text-xs leading-relaxed'>
+              管理员尚未开启兑换码功能，开启后可直接在此核销
             </p>
           ) : null}
 
@@ -1106,16 +1193,16 @@ function AntigeminiWalletPage({
               value={modalCode}
               onChange={(e) => setModalCode(e.target.value)}
               placeholder='粘贴充能卡密 / 兑换码'
-              disabled={!redemptionEnabled || redeeming}
+              disabled={!redemptionEnabled || isRedeeming}
               className='h-9 flex-1 font-mono text-xs'
             />
             <Button
               type='submit'
               size='sm'
-              disabled={!redemptionEnabled || redeeming || !modalCode.trim()}
+              disabled={!redemptionEnabled || isRedeeming || !modalCode.trim()}
               className='h-9 shrink-0 px-4'
             >
-              {redeeming ? (
+              {isRedeeming ? (
                 <Loader2 className='size-4 animate-spin' />
               ) : (
                 '立即核销'

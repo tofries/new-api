@@ -73,7 +73,9 @@ function computeStreak(dates: Set<string>, checkedInToday: boolean): number {
 }
 
 function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document
+    .querySelector(`#${id}`)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export function Home() {
@@ -93,10 +95,12 @@ export function Home() {
   const [monthlyCapReached, setMonthlyCapReached] = useState(false)
   const [busyCheckin, setBusyCheckin] = useState(false)
   const [redeemCode, setRedeemCode] = useState('')
+  const [redeemError, setRedeemError] = useState('')
   const [busyRedeem, setBusyRedeem] = useState(false)
 
   const { device, key } = useInstaller()
   const root = useRef<HTMLDivElement>(null)
+  const redeemInputRef = useRef<HTMLInputElement>(null)
   const light = useRef({ x: 0, y: 0 })
 
   const quotaPerUnit = Number(status?.quota_per_unit || 500000)
@@ -109,9 +113,11 @@ export function Home() {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     )
     let active = true
-    fetchLatestRelease().then((rel) => {
-      if (active) setRelease(rel)
-    })
+    void fetchLatestRelease()
+      .then((rel) => {
+        if (active) setRelease(rel)
+      })
+      .catch(() => {})
     return () => {
       active = false
     }
@@ -216,7 +222,7 @@ export function Home() {
         setMonthlyCapReached(false)
       })
       .catch(() => {})
-  }, [user])
+  }, [queryClient, user])
 
   useEffect(() => {
     void loadUserExtras()
@@ -297,10 +303,13 @@ export function Home() {
       toast.info(`请手动复制：${link}`)
       return
     }
-    done.then(
-      () => toast.success('网址已复制，发到电脑上打开'),
-      () => toast.info(`请手动复制：${link}`),
-    )
+    void done
+      .then(() => {
+        toast.success('网址已复制，发到电脑上打开')
+      })
+      .catch(() => {
+        toast.info(`请手动复制：${link}`)
+      })
   }
 
   const handleCheckin = async () => {
@@ -417,14 +426,21 @@ export function Home() {
 
   const handleRedeem = async (e: FormEvent) => {
     e.preventDefault()
-    if (!redeemCode.trim()) return
+    const trimmed = redeemCode.trim()
+    if (!trimmed) {
+      setRedeemError('请输入兑换码')
+      toast.info('请输入兑换码')
+      redeemInputRef.current?.focus()
+      return
+    }
+    setRedeemError('')
     if (!user) {
       void navigate({ to: '/sign-in', search: { redirect: '/' } })
       return
     }
     setBusyRedeem(true)
     try {
-      const growthRes = await redeemGrowthCode(redeemCode.trim())
+      const growthRes = await redeemGrowthCode(trimmed)
       if (growthRes.status === 'redeemed') {
         setRedeemCode('')
         toast.success(growthRes.message)
@@ -439,7 +455,7 @@ export function Home() {
         toast.error(growthRes.message)
         return
       }
-      const res = await redeemTopupCode({ key: redeemCode.trim() })
+      const res = await redeemTopupCode({ key: trimmed })
       if (isApiSuccess(res)) {
         setRedeemCode('')
         toast.success('兑换成功！积分已实时到账')
@@ -469,10 +485,13 @@ export function Home() {
       toast.info(`请手动复制：${link}`)
       return
     }
-    done.then(
-      () => toast.success(`已复制专属邀请链接：${link}`),
-      () => toast.info(`请手动复制：${link}`),
-    )
+    void done
+      .then(() => {
+        toast.success(`已复制专属邀请链接：${link}`)
+      })
+      .catch(() => {
+        toast.info(`请手动复制：${link}`)
+      })
   }
 
   const handleLogout = async () => {
@@ -489,32 +508,70 @@ export function Home() {
   const filled = checkedInToday
     ? ((Math.max(1, streakDays) - 1) % 7) + 1
     : streakDays % 7
-  const week: DayState[] = Array.from({ length: 7 }, (_, i) =>
-    i < filled ? 'done' : i === filled && !checkedInToday ? 'today' : 'todo',
-  )
+  const week: DayState[] = Array.from({ length: 7 }, (_, i) => {
+    if (i < filled) return 'done'
+    if (i === filled && !checkedInToday) return 'today'
+    return 'todo'
+  })
 
   const host = typeof window !== 'undefined' ? window.location.host : 'ai.antigemini.com'
-  const inviteLink = user
-    ? affCode
-      ? `${host}/?aff=${affCode}`
-      : '邀请码加载中…'
-    : '登录后生成你的专属链接'
+  let inviteLink = '登录后生成你的专属链接'
+  if (user) {
+    inviteLink = affCode ? `${host}/?aff=${affCode}` : '邀请码加载中…'
+  }
 
-  const checkinLabel = !checkinEnabled
-    ? '签到暂未开启'
-    : checkedInToday
-      ? '今天已签到'
-      : monthlyCapReached
-        ? '本月签到积分已领满'
-        : busyCheckin
-          ? '签到中…'
-          : user
-            ? nextDayReward
-              ? `签到领 +${nextDayReward} 积分`
-              : '签到领积分'
-            : '登录后签到'
+  let checkinLabel = '登录后签到'
+  if (!checkinEnabled) {
+    checkinLabel = '签到暂未开启'
+  } else if (checkedInToday) {
+    checkinLabel = '今天已签到'
+  } else if (monthlyCapReached) {
+    checkinLabel = '本月签到积分已领满'
+  } else if (busyCheckin) {
+    checkinLabel = '签到中…'
+  } else if (user) {
+    checkinLabel = nextDayReward ? `签到领 +${nextDayReward} 积分` : '签到领积分'
+  }
 
   const desktop = device === 'mac' || device === 'windows'
+
+  let navActions = (
+    <>
+      <Link to="/sign-in" className="mp-text-btn">
+        登录
+      </Link>
+      {registerEnabled && (
+        <Link to="/sign-up" className="mp-btn mp-sm mp-pink">
+          免费注册
+        </Link>
+      )}
+    </>
+  )
+  if (user) {
+    navActions = (
+      <>
+        <Link to="/dashboard" className="mp-btn mp-sm mp-pink">
+          <LayoutDashboard size={15} strokeWidth={2.6} />
+          控制台
+        </Link>
+        <span className="mp-chip mp-white mp-user-chip" title={user.username}>
+          {user.display_name || user.username}
+        </span>
+        <span className="mp-chip mp-yellow">{points.toLocaleString()} 积分</span>
+        <button
+          type="button"
+          className="mp-btn mp-sm mp-white"
+          onClick={() => void handleLogout()}
+          aria-label="退出登录"
+          title="退出登录"
+        >
+          <LogOut size={15} />
+        </button>
+      </>
+    )
+  } else if (bootstrapState === 'checking') {
+    navActions = <span className="mp-chip mp-white">检查登录中…</span>
+  }
 
   return (
     <div ref={root} className={`mp ${still ? 'mp-still' : ''}`} onClick={pop}>
@@ -539,42 +596,7 @@ export function Home() {
               模型价格
             </Link>
           </nav>
-          <div className="mp-row">
-            {user ? (
-              <>
-                <Link to="/dashboard" className="mp-btn mp-sm mp-pink">
-                  <LayoutDashboard size={15} strokeWidth={2.6} />
-                  控制台
-                </Link>
-                <span className="mp-chip mp-white mp-user-chip" title={user.username}>
-                  {user.display_name || user.username}
-                </span>
-                <span className="mp-chip mp-yellow">{points.toLocaleString()} 积分</span>
-                <button
-                  type="button"
-                  className="mp-btn mp-sm mp-white"
-                  onClick={() => void handleLogout()}
-                  aria-label="退出登录"
-                  title="退出登录"
-                >
-                  <LogOut size={15} />
-                </button>
-              </>
-            ) : bootstrapState === 'checking' ? (
-              <span className="mp-chip mp-white">检查登录中…</span>
-            ) : (
-              <>
-                <Link to="/sign-in" className="mp-text-btn">
-                  登录
-                </Link>
-                {registerEnabled && (
-                  <Link to="/sign-up" className="mp-btn mp-sm mp-pink">
-                    免费注册
-                  </Link>
-                )}
-              </>
-            )}
-          </div>
+          <div className="mp-row">{navActions}</div>
         </div>
       </header>
 
@@ -656,7 +678,7 @@ export function Home() {
               <ol className="mp-days">
                 {week.map((state, i) => (
                   <li
-                    key={i}
+                    key={`day-${i + 1}`}
                     data-state={state}
                     aria-label={`第 ${i + 1} 天，${{ done: '已签', today: '今天', todo: '未到' }[state]}`}
                   >
@@ -697,10 +719,16 @@ export function Home() {
               <div className="mp-redeem">
                 <input
                   id="mp-code"
+                  ref={redeemInputRef}
                   value={redeemCode}
-                  onChange={(e) => setRedeemCode(e.target.value)}
+                  onChange={(e) => {
+                    setRedeemCode(e.target.value)
+                    if (redeemError) setRedeemError('')
+                  }}
                   placeholder="输入兑换码"
                   autoComplete="off"
+                  aria-invalid={redeemError ? true : undefined}
+                  aria-describedby={redeemError ? 'mp-code-error' : undefined}
                 />
                 <button
                   type="submit"
@@ -710,6 +738,15 @@ export function Home() {
                   {busyRedeem ? '兑换中…' : '兑换'}
                 </button>
               </div>
+              {redeemError ? (
+                <p
+                  id="mp-code-error"
+                  role="alert"
+                  className="mt-2 text-xs font-semibold text-[#b91c1c]"
+                >
+                  {redeemError}
+                </p>
+              ) : null}
             </form>
           </div>
         </section>
