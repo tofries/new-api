@@ -575,6 +575,14 @@ export function quotaToUsd(
    ========================================================================== */
 const notifiedWelcomeUsers = new Set<number>()
 
+export function notifyWelcomeBonusOnce(userId: number, awarded: number): void {
+  const uid = Number(userId || 0)
+  const pts = Number(awarded || 0)
+  if (pts <= 0 || notifiedWelcomeUsers.has(uid)) return
+  notifiedWelcomeUsers.add(uid)
+  toast.success(`欢迎加入反基米！已自动发放 ${pts} 积分新人体验礼`)
+}
+
 export async function fetchGrowthMembership(): Promise<RemoteMembershipSnapshot | null> {
   try {
     const res = await api.get('/api/ag/membership', {
@@ -595,11 +603,7 @@ export async function fetchGrowthMembership(): Promise<RemoteMembershipSnapshot 
         } catch {
           // Ignore transient balance refresh failure; next poll will reflect updated quota
         }
-        const uid = Number(body.data.userId || 0)
-        if (!notifiedWelcomeUsers.has(uid)) {
-          notifiedWelcomeUsers.add(uid)
-          toast.success(`欢迎加入反基米！已自动发放 ${awarded} 积分新人体验礼`)
-        }
+        notifyWelcomeBonusOnce(Number(body.data.userId || 0), awarded)
       }
       return body.data
     }

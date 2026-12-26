@@ -33,7 +33,11 @@ import {
   triggerFileDownload,
   type LatestReleaseInfo,
 } from '../../memphis/assets'
-import { POINTS_PER_USD, redeemGrowthCode } from '../../memphis/membership'
+import {
+  notifyWelcomeBonusOnce,
+  POINTS_PER_USD,
+  redeemGrowthCode,
+} from '../../memphis/membership'
 import { BlockTower } from '../../memphis/BlockTower'
 import { BrandLogo } from '../../memphis/BrandLogo'
 import { Cat } from '../../memphis/Cat'
@@ -126,8 +130,11 @@ export function Home() {
     }
   }, [])
 
+  const userId = user?.id ?? null
+  const userAffCode = (user?.aff_code || '').trim()
+
   const loadUserExtras = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setAffCode('')
       setCheckedInToday(false)
       setStreakDays(0)
@@ -135,9 +142,8 @@ export function Home() {
       setMonthlyCapReached(false)
       return
     }
-    const existingAff = (user.aff_code || '').trim()
-    if (existingAff) {
-      setAffCode(existingAff)
+    if (userAffCode) {
+      setAffCode(userAffCode)
     } else {
       getAffiliateCode()
         .then((res) => {
@@ -153,7 +159,7 @@ export function Home() {
       currentStreak?: number
       nextDayReward?: number
       monthlyCapReached?: boolean
-    }>(['ag-checkin-status', user.id, formatYearMonth(new Date())])
+    }>(['ag-checkin-status', userId, formatYearMonth(new Date())])
     if (cachedCheckin) {
       setCheckedInToday(Boolean(cachedCheckin.checkedInToday))
       setStreakDays(Number(cachedCheckin.currentStreak || 0))
@@ -191,7 +197,7 @@ export function Home() {
         )
         setMonthlyCapReached(Boolean(body.data.monthlyCapReached))
         queryClient.setQueryData(
-          ['ag-checkin-status', user.id, formatYearMonth(new Date())],
+          ['ag-checkin-status', userId, formatYearMonth(new Date())],
           body.data,
         )
         const awarded = Number(body.data.welcomeBonusAwarded || 0)
@@ -199,11 +205,12 @@ export function Home() {
           void getUserProfile()
             .then((profileRes) => {
               if (profileRes?.success && profileRes.data) {
-                setUser({ ...user, ...profileRes.data })
+                const current = useAuthStore.getState().auth.user
+                setUser({ ...(current ?? profileRes.data), ...profileRes.data })
               }
             })
             .catch(() => {})
-          toast.success(`欢迎加入反基米！已自动发放 ${awarded} 积分新人体验礼`)
+          notifyWelcomeBonusOnce(userId, awarded)
         }
         return
       }
@@ -237,7 +244,7 @@ export function Home() {
         setMonthlyCapReached(false)
       })
       .catch(() => {})
-  }, [queryClient, setUser, user])
+  }, [queryClient, setUser, userAffCode, userId])
 
   useEffect(() => {
     void loadUserExtras()
@@ -766,11 +773,8 @@ export function Home() {
           </div>
         </section>
       </main>
-      <footer className="mp-foot">
-        <div
-          className="mp-wrap"
-          style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}
-        >
+      <footer className="mp-foot mp-foot-has-cat">
+        <div className="mp-wrap mp-foot-in">
           <span>反基米 AntiGemini</span>
           <a
             href={altNode.href}

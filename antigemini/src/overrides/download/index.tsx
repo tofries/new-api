@@ -158,7 +158,7 @@ export function DownloadPageRoute() {
     setStarted(targetKey)
     toast.success(
       useAlternateNode
-        ? `已切换${altNode.shortLabel}下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`
+        ? `已切换${altNode.shortLabel}，正在下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`
         : `正在通过高速节点下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`,
     )
   }
@@ -222,7 +222,7 @@ export function DownloadPageRoute() {
                 disabled={!asset}
                 onClick={() => handleDownload(key, true)}
               >
-                下载慢？换{altNode.shortLabel}下载
+                下载慢？换{altNode.shortLabel} 下载
               </button>
             </div>
             <p className="mp-others">
@@ -246,7 +246,7 @@ export function DownloadPageRoute() {
         <Films still={still} />
       </main>
       <footer className="mp-foot">
-        <div className="mp-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+        <div className="mp-wrap mp-foot-in">
           <span>反基米 AntiGemini</span>
           <a
             href={altNode.href}

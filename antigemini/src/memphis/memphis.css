@@ -189,7 +189,9 @@
 .mp-redeem input { flex: 1; min-width: 0; height: 52px; border: 3px solid var(--ink); border-radius: 12px; padding: 0 14px; background: var(--paper); font-size: 16px; }
 .mp-redeem input::placeholder { color: #666; }
 .mp-foot { position: relative; margin-top: 170px; padding: 40px 0; border-top: 3px solid var(--ink); background: var(--blue); color: #fff; font-weight: 700; }
-.mp-foot-cat { position: absolute; right: max(20px, calc(50% - 560px)); bottom: 0; width: 230px; }
+.mp-foot-in { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.mp-foot-has-cat .mp-foot-in { padding-right: 250px; }
+.mp-foot-cat { position: absolute; right: max(20px, calc(50% - 560px)); bottom: 0; width: 230px; z-index: 1; }
 
 /* 层级：纸屑 0，内容 1，导航 30，点击粒子 40 */
 .mp-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -217,7 +219,10 @@
   .mp-dl { padding-top: 40px; gap: 36px; }
   .mp-films { grid-template-columns: 1fr 1fr; gap: 14px; } .mp-films span { display: block; } .mp-films small { display: block; }
   .mp-play { width: 82px; height: 82px; } .mp-cinema { margin-top: 104px; } .mp-cinema-cat { width: 130px; bottom: calc(100% - 24px); }
-  .mp-caption b { display: block; } .mp-foot-cat { width: 160px; }
+  .mp-caption b { display: block; }
+  .mp-foot-has-cat { padding: 32px 0 120px; }
+  .mp-foot-has-cat .mp-foot-in { padding-right: 0; }
+  .mp-foot-cat { width: 160px; }
 }
 @media (max-width: 520px) { .mp-user-chip { display: none; } }
 @media (max-width: 480px) { .mp-btn:not(.mp-sm, .mp-huge) { padding: 0 19px; } }
