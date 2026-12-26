@@ -283,8 +283,20 @@ function InviteQuickCard({ profile }: { profile: UserProfile | null }) {
 function StudentOverviewDashboard() {
   const { profile, loading, refreshProfile } = useProfile()
   const { status } = useStatus()
+  const member = useMemberState()
   const queryClient = useQueryClient()
   const prevCheckedInRef = useRef<boolean | undefined>(undefined)
+  const welcomeSyncedRef = useRef(false)
+
+  useEffect(() => {
+    if (member.welcomeBonusAwarded > 0 && !welcomeSyncedRef.current) {
+      welcomeSyncedRef.current = true
+      void refreshProfile()
+      void queryClient.invalidateQueries({
+        queryKey: ['dashboard', 'overview'],
+      })
+    }
+  }, [member.welcomeBonusAwarded, queryClient, refreshProfile])
 
   const checkinEnabled = status?.checkin_enabled === true
   const turnstileEnabled = !!(

@@ -755,6 +755,7 @@ export interface ResolvedMemberState {
   backendConnected: boolean
   isLoadingRemote: boolean
   isPreviewing: boolean
+  welcomeBonusAwarded: number
 }
 
 export function useMemberState(): ResolvedMemberState {
@@ -852,5 +853,6 @@ export function useMemberState(): ResolvedMemberState {
     backendConnected: Boolean(remote),
     isLoadingRemote,
     isPreviewing,
+    welcomeBonusAwarded: Number(remote?.welcomeBonusAwarded || 0),
   }
 }

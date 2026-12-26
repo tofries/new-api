@@ -176,6 +176,7 @@ export function Home() {
               currentStreak?: number
               nextDayReward?: number
               monthlyCapReached?: boolean
+              welcomeBonusAwarded?: number
             }
           }
         | undefined
@@ -192,6 +193,17 @@ export function Home() {
           ['ag-checkin-status', user.id, formatYearMonth(new Date())],
           body.data,
         )
+        const awarded = Number(body.data.welcomeBonusAwarded || 0)
+        if (awarded > 0) {
+          void getUserProfile()
+            .then((profileRes) => {
+              if (profileRes?.success && profileRes.data) {
+                setUser({ ...user, ...profileRes.data })
+              }
+            })
+            .catch(() => {})
+          toast.success(`欢迎加入反基米！已自动发放 ${awarded} 积分新人体验礼`)
+        }
         return
       }
     } catch {
@@ -224,7 +236,7 @@ export function Home() {
         setMonthlyCapReached(false)
       })
       .catch(() => {})
-  }, [queryClient, user])
+  }, [queryClient, setUser, user])
 
   useEffect(() => {
     void loadUserExtras()
