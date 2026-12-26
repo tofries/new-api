@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { getAlternateNodeInfo } from '../memphis/assets'
 import { BrandLogo } from '../memphis/BrandLogo'
 import { Cat } from '../memphis/Cat'
 import { BurstLayer, ConfettiField } from '../memphis/Confetti'
@@ -14,6 +15,7 @@ type AuthLayoutProps = {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   const [still, setStill] = useState(false)
+  const altNode = getAlternateNodeInfo()
 
   useEffect(() => {
     setStill(
@@ -58,7 +60,15 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </svg>
           <div className="ag-auth-card">{children}</div>
           <p className="text-muted-foreground mt-5 text-center text-xs font-medium tracking-wide">
-            老号越用越省 · 7 级会员成长永久有效 · 官方 API 1:1 透明扣费
+            新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费
+            {' · '}
+            <a
+              href={altNode.href}
+              rel="noopener noreferrer"
+              className="text-foreground underline underline-offset-4"
+            >
+              打不开/慢？{altNode.shortLabel}
+            </a>
           </p>
         </div>
       </main>

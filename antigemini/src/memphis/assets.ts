@@ -36,40 +36,104 @@ export interface PromoFilmItem {
   posterUrl: string
 }
 
+export const PRIMARY_PROD_ORIGIN = 'https://ai.antigemini.com'
+export const BACKUP_PROD_ORIGIN = 'https://ai2.antigemini.com'
+
+export interface AlternateNodeInfo {
+  label: string
+  shortLabel: string
+  host: string
+  origin: string
+  href: string
+}
+
+/**
+ * Returns the alternate production gateway node (ai.antigemini.com <-> ai2.antigemini.com)
+ * while preserving the current pathname and query string (including ?aff= invite codes).
+ */
+export function getAlternateNodeInfo(loc?: {
+  hostname: string
+  pathname: string
+  search: string
+}): AlternateNodeInfo {
+  const resolved =
+    loc ??
+    (typeof window !== 'undefined'
+      ? {
+          hostname: window.location.hostname,
+          pathname: window.location.pathname,
+          search: window.location.search,
+        }
+      : { hostname: 'ai.antigemini.com', pathname: '/', search: '' })
+
+  const isBackup = resolved.hostname.toLowerCase() === 'ai2.antigemini.com'
+  const origin = isBackup ? PRIMARY_PROD_ORIGIN : BACKUP_PROD_ORIGIN
+  const host = isBackup ? 'ai.antigemini.com' : 'ai2.antigemini.com'
+  const suffix = `${resolved.pathname || '/'}${resolved.search || ''}`
+  return {
+    label: isBackup ? '切换主线路 (ai.antigemini.com)' : '切换备用线路 (ai2.antigemini.com)',
+    shortLabel: isBackup ? '主线路 (ai)' : '备用线路 (ai2)',
+    host,
+    origin,
+    href: `${origin}${suffix}`,
+  }
+}
+
+export function buildAlternateDownloadUrl(
+  assetUrl: string,
+  hostname?: string,
+): string {
+  const cleanUrl = assetUrl.trim()
+  if (!cleanUrl) return ''
+  const pathPart = cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')
+    ? new URL(cleanUrl).pathname
+    : cleanUrl.startsWith('/')
+      ? cleanUrl
+      : `/${cleanUrl}`
+  const host =
+    hostname ??
+    (typeof window !== 'undefined' ? window.location.hostname : 'ai.antigemini.com')
+  const altOrigin =
+    host.toLowerCase() === 'ai2.antigemini.com'
+      ? PRIMARY_PROD_ORIGIN
+      : BACKUP_PROD_ORIGIN
+  return `${altOrigin}${pathPart}`
+}
+
 export const DEFAULT_RELEASE: LatestReleaseInfo = {
-  tag: 'launcher-v0.2.0',
-  version: '0.2.0',
-  name: 'Antigemini v0.2.0',
-  publishedAt: '2026-12-25T04:11:24Z',
+  tag: 'launcher-v0.2.2',
+  version: '0.2.2',
+  name: 'Antigemini v0.2.2',
+  publishedAt: '2026-12-25T16:28:44Z',
   notes: '内置一键启动 Codex、余额查看、自动登录与三网优选直连',
   platforms: {
     'macos-arm': {
       name: 'antigemini-darwin-arm64.dmg',
-      size: 52743372,
-      sizeLabel: '50.3 MB',
+      size: 52798025,
+      sizeLabel: '50.4 MB',
       sha256: null,
-      url: '/downloads/platform/macos-arm',
+      url: '/downloads/latest/antigemini-darwin-arm64.dmg',
     },
     'macos-intel': {
       name: 'antigemini-darwin-amd64.dmg',
-      size: 56937676,
-      sizeLabel: '54.3 MB',
+      size: 56873280,
+      sizeLabel: '54.2 MB',
       sha256: null,
-      url: '/downloads/platform/macos-intel',
+      url: '/downloads/latest/antigemini-darwin-amd64.dmg',
     },
     windows: {
       name: 'antigemini-windows-amd64-setup.exe',
-      size: 36385587,
-      sizeLabel: '34.7 MB',
+      size: 36443223,
+      sizeLabel: '34.8 MB',
       sha256: null,
-      url: '/downloads/platform/windows',
+      url: '/downloads/latest/antigemini-windows-amd64-setup.exe',
     },
     'windows-arm': {
       name: 'antigemini-windows-arm64-setup.exe',
-      size: 32086425,
+      size: 32091588,
       sizeLabel: '30.6 MB',
       sha256: null,
-      url: '/downloads/platform/windows-arm',
+      url: '/downloads/latest/antigemini-windows-arm64-setup.exe',
     },
     linux: null,
   },
@@ -155,7 +219,7 @@ let cachedRelease: LatestReleaseInfo | null = null
 export async function fetchLatestRelease(): Promise<LatestReleaseInfo> {
   if (cachedRelease) return cachedRelease
   try {
-    const res = await fetch('/downloads/latest.json', { cache: 'no-cache' })
+    const res = await fetch('/downloads/latest.json')
     if (!res.ok) return DEFAULT_RELEASE
     const data = (await res.json()) as Partial<LatestReleaseInfo>
     if (!data?.version || !data?.platforms) return DEFAULT_RELEASE

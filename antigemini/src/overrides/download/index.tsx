@@ -6,8 +6,10 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
+  buildAlternateDownloadUrl,
   DEFAULT_RELEASE,
   fetchLatestRelease,
+  getAlternateNodeInfo,
   getStartedInstaller,
   PROMO_FILMS,
   setStartedInstaller,
@@ -139,17 +141,25 @@ export function DownloadPageRoute() {
   const others = (
     ['macos-arm', 'windows', 'macos-intel', 'windows-arm'] as InstallerKey[]
   ).filter((k) => k !== key && getInstaller(release, k))
+  const altNode = getAlternateNodeInfo()
 
-  const handleDownload = (targetKey: InstallerKey) => {
+  const handleDownload = (targetKey: InstallerKey, useAlternateNode = false) => {
     const targetAsset = getInstaller(release, targetKey)
     if (!targetAsset) {
       toast.error(`${INSTALLER_LABEL[targetKey].os} 安装包正在更新，请稍后再试`)
       return
     }
-    triggerFileDownload(targetAsset.url, targetAsset.name)
+    const targetUrl = useAlternateNode
+      ? buildAlternateDownloadUrl(targetAsset.url)
+      : targetAsset.url
+    triggerFileDownload(targetUrl, targetAsset.name)
     setStartedInstaller(targetKey)
     setStarted(targetKey)
-    toast.success(`正在下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`)
+    toast.success(
+      useAlternateNode
+        ? `已切换${altNode.shortLabel}下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`
+        : `正在下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`,
+    )
   }
 
   return (
@@ -195,15 +205,25 @@ export function DownloadPageRoute() {
             {device === 'phone' && !started && (
               <p className="mp-dl-file">手机上装不了，请在电脑上打开这个页面。</p>
             )}
-            <button
-              type="button"
-              className={`mp-btn ${started ? 'mp-white' : 'mp-yellow'}`}
-              disabled={!asset}
-              onClick={() => handleDownload(key)}
-            >
-              <Download size={19} strokeWidth={2.8} />
-              {started ? '没反应？再下一次' : `下载 ${label.os} 版`}
-            </button>
+            <div className="mp-row" style={{ flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className={`mp-btn ${started ? 'mp-white' : 'mp-yellow'}`}
+                disabled={!asset}
+                onClick={() => handleDownload(key)}
+              >
+                <Download size={19} strokeWidth={2.8} />
+                {started ? '没反应？再下一次' : `下载 ${label.os} 版`}
+              </button>
+              <button
+                type="button"
+                className="mp-btn mp-sm mp-white"
+                disabled={!asset}
+                onClick={() => handleDownload(key, true)}
+              >
+                下载慢？换{altNode.shortLabel}下载
+              </button>
+            </div>
             <p className="mp-others">
               其他版本
               {others.map((k) => (
@@ -225,7 +245,16 @@ export function DownloadPageRoute() {
         <Films still={still} />
       </main>
       <footer className="mp-foot">
-        <div className="mp-wrap">反基米 AntiGemini</div>
+        <div className="mp-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+          <span>反基米 AntiGemini</span>
+          <a
+            href={altNode.href}
+            rel="noopener noreferrer"
+            style={{ textDecoration: 'underline', fontWeight: 700 }}
+          >
+            访问慢/打不开？{altNode.label}
+          </a>
+        </div>
       </footer>
     </div>
   )

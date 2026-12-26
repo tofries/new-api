@@ -4,9 +4,16 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as apiModule from '@/lib/api'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
+import {
+  buildAlternateDownloadUrl,
+  DEFAULT_RELEASE,
+  getAlternateNodeInfo,
+} from '../../../memphis/assets'
+import { fetchGrowthMembership } from '../../../memphis/membership'
 import { Home } from '../index'
 
 const navigateMock = vi.fn()
@@ -98,5 +105,74 @@ describe('Home redemption form empty input feedback', () => {
     await user.click(submitButton)
     expect(await screen.findByRole('alert')).toHaveTextContent('请输入兑换码')
     expect(postSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('Beta fixes: direct download assets, alternate node switch, and welcome bonus refresh', () => {
+  it('points DEFAULT_RELEASE directly to /downloads/latest/* and preserves query params across ai <-> ai2', () => {
+    expect(DEFAULT_RELEASE.version).toBe('0.2.2')
+    expect(DEFAULT_RELEASE.platforms.windows?.url).toBe(
+      '/downloads/latest/antigemini-windows-amd64-setup.exe',
+    )
+    expect(DEFAULT_RELEASE.platforms['macos-arm']?.url).toBe(
+      '/downloads/latest/antigemini-darwin-arm64.dmg',
+    )
+
+    const toBackup = getAlternateNodeInfo({
+      hostname: 'ai.antigemini.com',
+      pathname: '/register',
+      search: '?aff=ABCD',
+    })
+    expect(toBackup.origin).toBe('https://ai2.antigemini.com')
+    expect(toBackup.href).toBe('https://ai2.antigemini.com/register?aff=ABCD')
+
+    const toPrimary = getAlternateNodeInfo({
+      hostname: 'ai2.antigemini.com',
+      pathname: '/download',
+      search: '',
+    })
+    expect(toPrimary.origin).toBe('https://ai.antigemini.com')
+    expect(toPrimary.href).toBe('https://ai.antigemini.com/download')
+
+    expect(
+      buildAlternateDownloadUrl(
+        '/downloads/latest/antigemini-windows-amd64-setup.exe',
+        'ai.antigemini.com',
+      ),
+    ).toBe('https://ai2.antigemini.com/downloads/latest/antigemini-windows-amd64-setup.exe')
+  })
+
+  it('refreshes user balance via getSelf when /api/ag/membership grants welcomeBonusAwarded', async () => {
+    vi.spyOn(api, 'get').mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: {
+          userId: 999,
+          username: 'newbie',
+          displayName: 'Newbie',
+          memberNo: 'NO.0999',
+          tierCode: 'normal',
+          growthPoints: 0,
+          totalPaidCny: 0,
+          inviteGrowthPoints: 0,
+          progressPct: 0,
+          pointsToNext: 6,
+          claimedGiftTiers: [],
+          oto: { active: false, used: false, expiresAt: null, remainingHours: 0 },
+          recommendedUpgrade: null,
+          recentLedger: [],
+          welcomeBonusAwarded: 300,
+        },
+      },
+    } as never)
+    const getSelfSpy = vi.spyOn(apiModule, 'getSelf').mockResolvedValueOnce({
+      success: true,
+      data: { id: 999, username: 'newbie', quota: 1034483, role: 1 } as never,
+    })
+
+    const snap = await fetchGrowthMembership()
+    expect(snap?.welcomeBonusAwarded).toBe(300)
+    expect(getSelfSpy).toHaveBeenCalledTimes(1)
+    expect(useAuthStore.getState().auth.user?.quota).toBe(1034483)
   })
 })

@@ -26,6 +26,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import {
   DEFAULT_RELEASE,
   fetchLatestRelease,
+  getAlternateNodeInfo,
   quotaToPoints,
   setStartedInstaller,
   triggerFileDownload,
@@ -99,6 +100,7 @@ export function Home() {
   const [busyRedeem, setBusyRedeem] = useState(false)
 
   const { device, key } = useInstaller()
+  const altNode = getAlternateNodeInfo()
   const root = useRef<HTMLDivElement>(null)
   const redeemInputRef = useRef<HTMLInputElement>(null)
   const light = useRef({ x: 0, y: 0 })
@@ -752,7 +754,19 @@ export function Home() {
         </section>
       </main>
       <footer className="mp-foot">
-        <div className="mp-wrap">反基米 AntiGemini</div>
+        <div
+          className="mp-wrap"
+          style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}
+        >
+          <span>反基米 AntiGemini</span>
+          <a
+            href={altNode.href}
+            rel="noopener noreferrer"
+            style={{ textDecoration: 'underline', fontWeight: 700 }}
+          >
+            打不开/卡顿？{altNode.label}
+          </a>
+        </div>
         <svg viewBox="20 40 510 300" className="mp-foot-cat" aria-hidden="true">
           <Cat still={still} cycle paws={false} />
         </svg>

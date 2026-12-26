@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
+import { toast } from 'sonner'
 
-import { api } from '@/lib/api'
+import { api, getSelf } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
 /**
@@ -78,7 +79,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinDay7Chest: 0,
     checkinWeeklyMax: 70,
     channelPerk: '标准共享算力池',
-    exclusivePerk: '凭邀请码注册即领 300 积分（一杯奶茶算力）',
+    exclusivePerk: '新用户注册即领 300 积分（一杯奶茶算力）',
     perkSummary: '标准共享池 · 透明计费',
     unlocksCheckinChest: false,
     tone: 'neutral',
@@ -358,6 +359,7 @@ export interface RemoteMembershipSnapshot {
   }
   recommendedUpgrade: RecommendedUpgradePath | null
   recentLedger: GrowthLedgerItem[]
+  welcomeBonusAwarded?: number
 }
 
 export function formatBonusPct(pct: number): string {
@@ -571,6 +573,8 @@ export function quotaToUsd(
 /* ==========================================================================
    Growth Backend API Client (`/api/ag/*`) — Graceful Fallback when Offline
    ========================================================================== */
+const notifiedWelcomeUsers = new Set<number>()
+
 export async function fetchGrowthMembership(): Promise<RemoteMembershipSnapshot | null> {
   try {
     const res = await api.get('/api/ag/membership', {
@@ -580,6 +584,23 @@ export async function fetchGrowthMembership(): Promise<RemoteMembershipSnapshot 
       | { success?: boolean; data?: RemoteMembershipSnapshot }
       | undefined
     if (body?.success && body.data) {
+      const awarded = Number(body.data.welcomeBonusAwarded || 0)
+      if (awarded > 0) {
+        try {
+          const selfRes = await getSelf()
+          if (selfRes?.success && selfRes.data) {
+            const auth = useAuthStore.getState().auth
+            auth.setUser({ ...(auth.user ?? selfRes.data), ...selfRes.data })
+          }
+        } catch {
+          // Ignore transient balance refresh failure; next poll will reflect updated quota
+        }
+        const uid = Number(body.data.userId || 0)
+        if (!notifiedWelcomeUsers.has(uid)) {
+          notifiedWelcomeUsers.add(uid)
+          toast.success(`欢迎加入反基米！已自动发放 ${awarded} 积分新人体验礼`)
+        }
+      }
       return body.data
     }
     return null

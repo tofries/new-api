@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 
+import { getAlternateNodeInfo } from '../memphis/assets'
+
 interface FooterLink {
   text: string
   href: string
@@ -31,6 +33,7 @@ export function Footer(props: FooterProps) {
       ? '/brand/app-icon.svg'
       : systemLogo
   const currentYear = new Date().getFullYear()
+  const altNode = getAlternateNodeInfo()
 
   if (footerHtml) {
     return (
@@ -85,6 +88,13 @@ export function Footer(props: FooterProps) {
           >
             控制台
           </Link>
+          <a
+            href={altNode.href}
+            rel='noopener noreferrer'
+            className='hover:text-foreground underline underline-offset-4 transition-colors'
+          >
+            {altNode.label}
+          </a>
         </nav>
 
         <div className='text-muted-foreground text-center sm:text-right'>
