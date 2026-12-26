@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
+  buildAcceleratedDownloadUrl,
   buildAlternateDownloadUrl,
   DEFAULT_RELEASE,
   fetchLatestRelease,
@@ -151,14 +152,14 @@ export function DownloadPageRoute() {
     }
     const targetUrl = useAlternateNode
       ? buildAlternateDownloadUrl(targetAsset.url)
-      : targetAsset.url
+      : buildAcceleratedDownloadUrl(targetAsset.url)
     triggerFileDownload(targetUrl, targetAsset.name)
     setStartedInstaller(targetKey)
     setStarted(targetKey)
     toast.success(
       useAlternateNode
         ? `已切换${altNode.shortLabel}下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`
-        : `正在下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`,
+        : `正在通过高速节点下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`,
     )
   }
 

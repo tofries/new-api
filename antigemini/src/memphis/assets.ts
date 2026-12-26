@@ -38,6 +38,7 @@ export interface PromoFilmItem {
 
 export const PRIMARY_PROD_ORIGIN = 'https://ai.antigemini.com'
 export const BACKUP_PROD_ORIGIN = 'https://ai2.antigemini.com'
+export const DOWNLOAD_CDN_ORIGIN = 'https://dl.antigemini.com'
 
 export interface AlternateNodeInfo {
   label: string
@@ -77,6 +78,31 @@ export function getAlternateNodeInfo(loc?: {
     origin,
     href: `${origin}${suffix}`,
   }
+}
+
+/**
+ * Resolves the primary accelerated installer URL via Tencent Cloud EdgeOne (dl.antigemini.com).
+ * Keeps relative URLs on localhost/127.0.0.1 so local previews stay self-contained.
+ */
+export function buildAcceleratedDownloadUrl(
+  assetUrl: string,
+  hostname?: string,
+): string {
+  const cleanUrl = assetUrl.trim()
+  if (!cleanUrl) return ''
+  const host = (
+    hostname ??
+    (typeof window !== 'undefined' ? window.location.hostname : 'ai.antigemini.com')
+  ).toLowerCase()
+  if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+    return cleanUrl
+  }
+  const pathPart = cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')
+    ? new URL(cleanUrl).pathname
+    : cleanUrl.startsWith('/')
+      ? cleanUrl
+      : `/${cleanUrl}`
+  return `${DOWNLOAD_CDN_ORIGIN}${pathPart}`
 }
 
 export function buildAlternateDownloadUrl(

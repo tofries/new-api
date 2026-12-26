@@ -9,6 +9,7 @@ import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
+  buildAcceleratedDownloadUrl,
   buildAlternateDownloadUrl,
   DEFAULT_RELEASE,
   getAlternateNodeInfo,
@@ -133,6 +134,19 @@ describe('Beta fixes: direct download assets, alternate node switch, and welcome
     })
     expect(toPrimary.origin).toBe('https://ai.antigemini.com')
     expect(toPrimary.href).toBe('https://ai.antigemini.com/download')
+
+    expect(
+      buildAcceleratedDownloadUrl(
+        '/downloads/latest/antigemini-windows-amd64-setup.exe',
+        'ai.antigemini.com',
+      ),
+    ).toBe('https://dl.antigemini.com/downloads/latest/antigemini-windows-amd64-setup.exe')
+    expect(
+      buildAcceleratedDownloadUrl(
+        '/downloads/latest/antigemini-windows-amd64-setup.exe',
+        '127.0.0.1',
+      ),
+    ).toBe('/downloads/latest/antigemini-windows-amd64-setup.exe')
 
     expect(
       buildAlternateDownloadUrl(

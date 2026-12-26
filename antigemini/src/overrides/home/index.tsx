@@ -24,6 +24,7 @@ import { clearAuthenticatedClientState } from '@/lib/auth-session'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
+  buildAcceleratedDownloadUrl,
   DEFAULT_RELEASE,
   fetchLatestRelease,
   getAlternateNodeInfo,
@@ -305,7 +306,7 @@ export function Home() {
       toast.error(`${INSTALLER_LABEL[targetKey].os} 安装包正在更新，请稍后再试`)
       return
     }
-    triggerFileDownload(asset.url, asset.name)
+    triggerFileDownload(buildAcceleratedDownloadUrl(asset.url), asset.name)
     setStartedInstaller(targetKey)
     void navigate({ to: '/download' as never })
   }
