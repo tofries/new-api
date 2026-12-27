@@ -2,6 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { saveAffiliateCode } from '@/features/auth/lib/storage'
+import { useStatus } from '@/hooks/use-status'
+
 import { getAlternateNodeInfo } from '../memphis/assets'
 import { BrandLogo } from '../memphis/BrandLogo'
 import { Cat } from '../memphis/Cat'
@@ -15,18 +18,31 @@ type AuthLayoutProps = {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   const [still, setStill] = useState(false)
+  const { status } = useStatus()
   const altNode = getAlternateNodeInfo()
+  const emailVerificationEnabled = Boolean(status?.email_verification)
+  const wechatLoginEnabled = Boolean(status?.wechat_login)
 
   useEffect(() => {
     setStill(
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     )
+    const aff = new URLSearchParams(window.location.search).get('aff')?.trim()
+    if (aff) {
+      saveAffiliateCode(aff)
+    }
   }, [])
 
   const onBackdropClick = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('input, button, a, label, form')) return
     if (e.clientX || e.clientY) burst(e.clientX, e.clientY, {})
   }
+
+  const authCapabilities = [
+    '支持用户名或邮箱密码登录',
+    wechatLoginEnabled ? '可选微信扫码登录' : null,
+    emailVerificationEnabled ? '新注册需邮箱验证码（一邮一号防刷分）' : null,
+  ].filter(Boolean)
 
   return (
     <div
@@ -59,7 +75,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             <Cat still={still} cycle paws />
           </svg>
           <div className="ag-auth-card">{children}</div>
-          <p className="text-muted-foreground mt-5 text-center text-xs font-medium tracking-wide">
+          <p className="text-muted-foreground mt-4 text-center text-xs font-medium tracking-wide">
+            {authCapabilities.join(' · ')}
+          </p>
+          <p className="text-muted-foreground mt-2 text-center text-xs font-medium tracking-wide">
             新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费
             {' · '}
             <a

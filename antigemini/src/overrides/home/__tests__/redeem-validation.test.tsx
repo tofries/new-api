@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as statusHook from '@/hooks/use-status'
 import * as apiModule from '@/lib/api'
 import { api } from '@/lib/api'
+import { getAffiliateCode } from '@/features/auth/lib/storage'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
@@ -15,6 +17,7 @@ import {
   getAlternateNodeInfo,
 } from '../../../memphis/assets'
 import { fetchGrowthMembership } from '../../../memphis/membership'
+import { AuthLayout } from '../../auth-layout'
 import { Home } from '../index'
 
 const navigateMock = vi.fn()
@@ -188,5 +191,31 @@ describe('Beta fixes: direct download assets, alternate node switch, and welcome
     expect(snap?.welcomeBonusAwarded).toBe(300)
     expect(getSelfSpy).toHaveBeenCalledTimes(1)
     expect(useAuthStore.getState().auth.user?.quota).toBe(1034483)
+  })
+})
+
+describe('AuthLayout email verification, WeChat login hints, and ?aff= persistence', () => {
+  it('renders live email-verification & WeChat hints from /api/status and persists ?aff= from URL', () => {
+    window.history.replaceState({}, '', '/sign-in?aff=INVITE77')
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        email_verification: true,
+        wechat_login: true,
+      },
+      isLoading: false,
+      refresh: vi.fn(),
+    } as never)
+
+    render(
+      <AuthLayout>
+        <div>auth-form</div>
+      </AuthLayout>,
+    )
+
+    expect(screen.getByText(/支持用户名或邮箱密码登录/)).toBeInTheDocument()
+    expect(screen.getByText(/可选微信扫码登录/)).toBeInTheDocument()
+    expect(screen.getByText(/新注册需邮箱验证码（一邮一号防刷分）/)).toBeInTheDocument()
+    expect(getAffiliateCode()).toBe('INVITE77')
+    window.history.replaceState({}, '', '/')
   })
 })
