@@ -194,12 +194,11 @@ describe('Beta fixes: direct download assets, alternate node switch, and welcome
   })
 })
 
-describe('AuthLayout email verification, WeChat login hints, and ?aff= persistence', () => {
-  it('renders live email-verification & WeChat hints from /api/status and persists ?aff= from URL', () => {
+describe('AuthLayout WeChat login/registration hints and ?aff= persistence', () => {
+  it('renders live WeChat login/registration hint from /api/status and persists ?aff= from URL', () => {
     window.history.replaceState({}, '', '/sign-in?aff=INVITE77')
     vi.spyOn(statusHook, 'useStatus').mockReturnValue({
       status: {
-        email_verification: true,
         wechat_login: true,
       },
       isLoading: false,
@@ -212,9 +211,9 @@ describe('AuthLayout email verification, WeChat login hints, and ?aff= persisten
       </AuthLayout>,
     )
 
-    expect(screen.getByText(/支持用户名或邮箱密码登录/)).toBeInTheDocument()
-    expect(screen.getByText(/可选微信扫码登录/)).toBeInTheDocument()
-    expect(screen.getByText(/新注册需邮箱验证码（一邮一号防刷分）/)).toBeInTheDocument()
+    expect(screen.getByText(/支持账号密码登录/)).toBeInTheDocument()
+    expect(screen.getByText(/可选微信扫码登录 \/ 一键注册（一微信号一号防刷分）/)).toBeInTheDocument()
+    expect(screen.queryByText(/邮箱验证码/)).toBeNull()
     expect(getAffiliateCode()).toBe('INVITE77')
     window.history.replaceState({}, '', '/')
   })

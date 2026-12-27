@@ -20,7 +20,6 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const [still, setStill] = useState(false)
   const { status } = useStatus()
   const altNode = getAlternateNodeInfo()
-  const emailVerificationEnabled = Boolean(status?.email_verification)
   const wechatLoginEnabled = Boolean(status?.wechat_login)
 
   useEffect(() => {
@@ -39,9 +38,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   }
 
   const authCapabilities = [
-    '支持用户名或邮箱密码登录',
-    wechatLoginEnabled ? '可选微信扫码登录' : null,
-    emailVerificationEnabled ? '新注册需邮箱验证码（一邮一号防刷分）' : null,
+    '支持账号密码登录',
+    wechatLoginEnabled ? '可选微信扫码登录 / 一键注册（一微信号一号防刷分）' : null,
   ].filter(Boolean)
 
   return (
