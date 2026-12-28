@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Copy, Download, LayoutDashboard, LogOut } from 'lucide-react'
+import { Check, Copy, Download, LayoutDashboard, LogOut, Users } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -18,6 +18,7 @@ import {
   performCheckin,
 } from '@/features/profile/api'
 import { getAffiliateCode, isApiSuccess, redeemTopupCode } from '@/features/wallet/api'
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { useStatus } from '@/hooks/use-status'
 import { api } from '@/lib/api'
 import { clearAuthenticatedClientState } from '@/lib/auth-session'
@@ -56,6 +57,7 @@ import '../../memphis/memphis.css'
 
 const DAY_SHAPES = ['circle', 'square', 'tri', 'half', 'circle', 'square', 'tri']
 const TICKER = ['不用 API Key', '不用配代理', '不用改配置', '登录就能用', '每天签到领积分']
+export const OFFICIAL_QQ_GROUP = '369594750'
 
 type DayState = 'done' | 'today' | 'todo'
 
@@ -106,6 +108,12 @@ export function Home() {
 
   const { device, key } = useInstaller()
   const altNode = getAlternateNodeInfo()
+  const { copiedText: copiedQqGroup, copyToClipboard: copyQqGroup } =
+    useCopyToClipboard({
+      successMessage: `已复制 QQ 群号 ${OFFICIAL_QQ_GROUP}，打开 QQ 搜群即可加入`,
+      errorMessage: `请手动复制 QQ 群号：${OFFICIAL_QQ_GROUP}`,
+    })
+  const qqGroupCopied = copiedQqGroup === OFFICIAL_QQ_GROUP
   const root = useRef<HTMLDivElement>(null)
   const redeemInputRef = useRef<HTMLInputElement>(null)
   const light = useRef({ x: 0, y: 0 })
@@ -599,6 +607,34 @@ export function Home() {
     <div ref={root} className={`mp ${still ? 'mp-still' : ''}`} onClick={pop}>
       <ConfettiField still={still} />
       <BurstLayer still={still} />
+      <div className="mp-qq-bar" role="region" aria-label="官方用户交流 QQ 群">
+        <div className="mp-wrap mp-qq-bar-in">
+          <span className="mp-qq-badge">
+            <Users size={14} strokeWidth={2.6} aria-hidden="true" />
+            官方 QQ 群
+          </span>
+          <span className="mp-qq-desc">安装排障 · 问题反馈 · 福利通知</span>
+          <span className="mp-qq-num" title="点击右侧按钮复制群号，或在 QQ 中搜索该群号">
+            {OFFICIAL_QQ_GROUP}
+          </span>
+          <button
+            type="button"
+            className="mp-qq-copy"
+            onClick={(e) => {
+              e.stopPropagation()
+              void copyQqGroup(OFFICIAL_QQ_GROUP)
+            }}
+            aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
+          >
+            {qqGroupCopied ? (
+              <Check size={14} strokeWidth={2.8} aria-hidden="true" />
+            ) : (
+              <Copy size={14} strokeWidth={2.6} aria-hidden="true" />
+            )}
+            <span>{qqGroupCopied ? '已复制' : '复制群号'}</span>
+          </button>
+        </div>
+      </div>
       <header className="mp-nav">
         <div className="mp-nav-in">
           <Link to="/" aria-label="反基米首页">

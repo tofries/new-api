@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as copyUtil from '@/lib/copy-to-clipboard'
 import * as statusHook from '@/hooks/use-status'
 import * as apiModule from '@/lib/api'
 import { api } from '@/lib/api'
@@ -18,7 +19,7 @@ import {
 } from '../../../memphis/assets'
 import { fetchGrowthMembership } from '../../../memphis/membership'
 import { AuthLayout } from '../../auth-layout'
-import { Home } from '../index'
+import { Home, OFFICIAL_QQ_GROUP } from '../index'
 
 const navigateMock = vi.fn()
 
@@ -109,6 +110,26 @@ describe('Home redemption form empty input feedback', () => {
     await user.click(submitButton)
     expect(await screen.findByRole('alert')).toHaveTextContent('请输入兑换码')
     expect(postSpy).not.toHaveBeenCalled()
+  })
+
+  it('displays official QQ group number 369594750 at top of homepage and copies it on click', async () => {
+    const copySpy = vi.spyOn(copyUtil, 'copyToClipboard').mockResolvedValueOnce(true)
+    const user = userEvent.setup()
+
+    renderHome()
+
+    const banner = screen.getByRole('region', { name: '官方用户交流 QQ 群' })
+    expect(banner).toHaveTextContent('官方 QQ 群')
+    expect(banner).toHaveTextContent(OFFICIAL_QQ_GROUP)
+    expect(OFFICIAL_QQ_GROUP).toBe('369594750')
+
+    const copyBtn = screen.getByRole('button', {
+      name: `复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`,
+    })
+    await user.click(copyBtn)
+
+    expect(copySpy).toHaveBeenCalledWith('369594750')
+    expect(await screen.findByText('已复制')).toBeInTheDocument()
   })
 })
 
