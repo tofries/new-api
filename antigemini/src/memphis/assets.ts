@@ -39,6 +39,7 @@ export interface PromoFilmItem {
 export const PRIMARY_PROD_ORIGIN = 'https://ai.antigemini.com'
 export const BACKUP_PROD_ORIGIN = 'https://ai2.antigemini.com'
 export const DOWNLOAD_CDN_ORIGIN = 'https://dl.antigemini.com'
+export const OFFICIAL_QQ_GROUP = '369594750'
 
 export interface AlternateNodeInfo {
   label: string

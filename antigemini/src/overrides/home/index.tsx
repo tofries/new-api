@@ -29,6 +29,7 @@ import {
   DEFAULT_RELEASE,
   fetchLatestRelease,
   getAlternateNodeInfo,
+  OFFICIAL_QQ_GROUP,
   quotaToPoints,
   setStartedInstaller,
   triggerFileDownload,
@@ -57,7 +58,7 @@ import '../../memphis/memphis.css'
 
 const DAY_SHAPES = ['circle', 'square', 'tri', 'half', 'circle', 'square', 'tri']
 const TICKER = ['不用 API Key', '不用配代理', '不用改配置', '登录就能用', '每天签到领积分']
-export const OFFICIAL_QQ_GROUP = '369594750'
+export { OFFICIAL_QQ_GROUP }
 
 type DayState = 'done' | 'today' | 'todo'
 

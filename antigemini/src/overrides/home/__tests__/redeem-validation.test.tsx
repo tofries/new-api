@@ -19,6 +19,7 @@ import {
 } from '../../../memphis/assets'
 import { fetchGrowthMembership } from '../../../memphis/membership'
 import { AuthLayout } from '../../auth-layout'
+import { OfficialQqGroupBanner } from '../../overview'
 import { Home, OFFICIAL_QQ_GROUP } from '../index'
 
 const navigateMock = vi.fn()
@@ -128,6 +129,23 @@ describe('Home redemption form empty input feedback', () => {
     })
     await user.click(copyBtn)
 
+    expect(copySpy).toHaveBeenCalledWith('369594750')
+    expect(await screen.findByText('已复制')).toBeInTheDocument()
+  })
+
+  it('displays official QQ group banner 369594750 in dashboard overview and copies it on click', async () => {
+    const copySpy = vi.spyOn(copyUtil, 'copyToClipboard').mockResolvedValueOnce(true)
+    const user = userEvent.setup()
+
+    render(<OfficialQqGroupBanner />)
+
+    const banner = screen.getByRole('region', { name: '官方用户交流 QQ 群' })
+    expect(banner).toHaveTextContent('官方交流 QQ 群')
+    expect(banner).toHaveTextContent('369594750')
+
+    await user.click(
+      screen.getByRole('button', { name: '复制官方 QQ 群号 369594750' }),
+    )
     expect(copySpy).toHaveBeenCalledWith('369594750')
     expect(await screen.findByText('已复制')).toBeInTheDocument()
   })

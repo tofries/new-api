@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 
-import { getAlternateNodeInfo } from '../memphis/assets'
+import { getAlternateNodeInfo, OFFICIAL_QQ_GROUP } from '../memphis/assets'
 
 interface FooterLink {
   text: string
@@ -88,6 +88,9 @@ export function Footer(props: FooterProps) {
           >
             控制台
           </Link>
+          <span className='text-foreground select-all font-mono font-bold'>
+            官方 QQ 群：{OFFICIAL_QQ_GROUP}
+          </span>
           {altNode && (
             <a
               href={altNode.href}
