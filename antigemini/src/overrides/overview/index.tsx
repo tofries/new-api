@@ -109,7 +109,7 @@ function PersonalBannerCard({
                   className='inline-flex transition-transform hover:-translate-y-0.5'
                   title='查看会员中心与权益'
                 >
-                  <MemberBadge tier={member.tier} showDiscount size='sm' />
+                  <MemberBadge tier={member.tier} size='sm' />
                 </Link>
                 <span className='text-muted-foreground font-mono text-xs font-semibold'>
                   {member.memberNo}

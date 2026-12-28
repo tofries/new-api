@@ -472,11 +472,7 @@ function AntigeminiWalletPage({
                           </span>
                         </div>
                         <span className='inline-flex items-center gap-1 text-xs font-bold tabular-nums'>
-                          <span>
-                            {member.tier.consumeRatio < 1
-                              ? `消耗 ${member.tier.consumeDiscountLabel}`
-                              : '标准费率'}
-                          </span>
+                          <span>会员中心</span>
                           <ChevronRight className='text-muted-foreground size-3.5 transition-transform group-hover:translate-x-0.5' />
                         </span>
                       </div>
@@ -571,9 +567,7 @@ function AntigeminiWalletPage({
 
                     let footerHint = `成长值 +${offer.growthGain}`
                     if (offer.unlockedTiers.length > 0) {
-                      footerHint = `升${offer.resultingTier.shortName} · 享${offer.resultingTier.consumeDiscountLabel}`
-                    } else if (offer.resultingTier.consumeRatio < 1) {
-                      footerHint = `消耗 ${offer.resultingTier.consumeDiscountLabel}`
+                      footerHint = `升${offer.resultingTier.shortName} · 基础 +${offer.resultingTier.memberBonusPct}%`
                     }
 
                     return (
@@ -870,8 +864,8 @@ function AntigeminiWalletPage({
                         <p className='text-muted-foreground text-xs'>
                           本次充能累计成长值 +{selectedOffer.growthGain}
                           {member.nextTier
-                            ? `，距离「${member.nextTier.name}」（全站消耗 ${member.nextTier.consumeDiscountLabel}）还差 ${Math.max(0, member.pointsToNext - selectedOffer.growthGain)} 成长值。`
-                            : '，当前已享黑钻最高 +66% 加赠与 88 折积分消耗。'}
+                            ? `，距离「${member.nextTier.name}」（基础加赠 +${member.nextTier.memberBonusPct}%）还差 ${Math.max(0, member.pointsToNext - selectedOffer.growthGain)} 成长值。`
+                            : '，当前已享黑钻最高 +66% 充能加赠与全部会员权益。'}
                         </p>
                       )}
                     </div>

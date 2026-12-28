@@ -28,7 +28,6 @@ interface MemberBadgeProps {
  */
 export function MemberBadge({
   tier,
-  showDiscount = false,
   size = 'sm',
   className,
 }: MemberBadgeProps) {
@@ -45,9 +44,6 @@ export function MemberBadge({
     >
       <Icon className={size === 'sm' ? 'size-3.5 shrink-0' : 'size-4 shrink-0'} />
       <span>{tier.name}</span>
-      {showDiscount && tier.consumeRatio < 1 ? (
-        <span className='opacity-80'>· {tier.consumeDiscountLabel}</span>
-      ) : null}
     </span>
   )
 }

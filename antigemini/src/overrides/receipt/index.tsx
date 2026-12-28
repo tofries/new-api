@@ -425,7 +425,7 @@ export function ReceiptShareRoute() {
             <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4 lg:max-w-none">
               <section className="mp-card mp-yellow p-6 sm:p-7">
                 <div className="flex flex-wrap items-center gap-2">
-                  <MemberBadge tier={tierSpec} showDiscount size="sm" />
+                  <MemberBadge tier={tierSpec} size="sm" />
                   {receipt.affCode ? (
                     <button
                       type="button"

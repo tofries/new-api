@@ -520,7 +520,7 @@ export function InvitePage() {
                           <strong className='text-foreground font-mono'>
                             {member.recommendedUpgrade.invitesNeededFor38}
                           </strong>{' '}
-                          位好友首充主力卡即可免费达标（解锁 {member.nextTier.consumeDiscountLabel} + 领 +{member.nextTier.upgradeGift} 礼金）
+                          位好友首充主力卡即可免费达标（解锁基础加赠 +{member.nextTier.memberBonusPct}% + 领 +{member.nextTier.upgradeGift} 礼金）
                         </span>
                       ) : (
                         <span className='text-muted-foreground'>

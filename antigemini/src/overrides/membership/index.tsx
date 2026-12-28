@@ -171,15 +171,12 @@ export function MembershipPage() {
       active: isSelectedUnlocked,
     },
     {
-      key: 'consume-discount',
+      key: 'forever-level',
       icon: Zap,
-      title: '全站积分消耗折扣',
-      value: selectedTier.consumeDiscountLabel,
-      desc:
-        selectedTier.consumeRatio < 1
-          ? `每次调用模型均自动按 ${selectedTier.consumeDiscountLabel} 结算，启动器热敏小票双行可见`
-          : '升级白银（99 折）起生效，黑钻最高享全站 88 折积分消耗',
-      active: isSelectedUnlocked && selectedTier.consumeRatio < 1,
+      title: '成长值永久保级',
+      value: '永不掉级',
+      desc: '累计充能与邀请好友首充获得的成长值永久有效、永不清零，高等级加赠长期生效',
+      active: isSelectedUnlocked,
     },
     {
       key: 'upgrade-gift',
@@ -478,14 +475,16 @@ export function MembershipPage() {
                       )}
                     >
                       <div className='text-[11px] font-medium opacity-75'>
-                        全站积分消耗
+                        每周满签上限
                       </div>
                       <div className='mt-1 flex items-baseline gap-1.5 font-mono tabular-nums'>
                         <span className='text-xl font-black sm:text-2xl'>
-                          {selectedTier.consumeDiscountLabel}
+                          {selectedTier.checkinWeeklyMax}
                         </span>
-                        <span className='hidden text-xs opacity-75 sm:inline'>
-                          {selectedTier.consumeRatio < 1 ? '自动生效' : '标准费率'}
+                        <span className='text-xs opacity-75'>
+                          {selectedTier.checkinDay7Chest > 0
+                            ? '分 · 含宝箱'
+                            : '分/周'}
                         </span>
                       </div>
                     </div>
@@ -664,7 +663,7 @@ export function MembershipPage() {
                           <span>
                             已达最高黑钻等级（累计成长值{' '}
                             <span className='font-mono'>{member.growthPoints}</span>
-                            ）· 全站最高 +66% 充能加赠与 88 折积分消耗永久生效
+                            ）· 全站最高 +66% 充能加赠与专属权益永久生效
                           </span>
                         </div>
                         <span className='font-mono text-xs opacity-80'>
@@ -910,7 +909,6 @@ export function MembershipPage() {
                       <th className='px-3 py-2.5 font-semibold'>升级门槛</th>
                       <th className='px-3 py-2.5 font-semibold'>基础加赠</th>
                       <th className='px-3 py-2.5 font-semibold'>大档合计加赠</th>
-                      <th className='px-3 py-2.5 font-semibold'>全站消耗折</th>
                       <th className='px-3 py-2.5 font-semibold'>晋级礼金</th>
                       <th className='px-3 py-2.5 font-semibold'>周满签上限</th>
                       <th className='px-4 py-2.5 font-semibold'>专属通道与特权</th>
@@ -966,9 +964,6 @@ export function MembershipPage() {
                           </td>
                           <td className='px-3 py-3 font-mono font-bold whitespace-nowrap tabular-nums'>
                             +{tier.bonusPct}%
-                          </td>
-                          <td className='px-3 py-3 font-mono font-semibold whitespace-nowrap tabular-nums'>
-                            {tier.consumeDiscountLabel}
                           </td>
                           <td className='px-3 py-3 font-mono whitespace-nowrap tabular-nums'>
                             {tier.upgradeGift > 0 ? (

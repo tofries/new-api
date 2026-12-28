@@ -6,10 +6,9 @@ import { api, getSelf } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
 /**
- * V5 Dual-Track Membership & Composable Real-Time Bonus Model
+ * Membership & Composable Real-Time Bonus Model
  * - Surface recharge anchor: ¥1 = 100 积分
  * - Transparent API settlement: 145 积分 = $1.00 official API quota (500,000 quota units)
- * - Virtual reference FX: 1 USD = ¥7.25 -> raw ¥1=100 pts equals exact 2.00 折 (0.200x)
  * - Composable Bonus Architecture (evaluated against post-purchase tier `resultingTier`):
  *   Total Bonus = (a) Member Base Bonus (0% → +24%, applies even on ¥6)
  *               + (b) Tier Extra Bonus (¥6: 0%, ¥18: +17%, ¥38/¥68/¥98: +42%)
@@ -43,9 +42,9 @@ export interface MemberTierSpec {
   memberBonusPct: number
   /** Combined full-tier recharge bonus % on ¥38/¥68/¥98 (memberBonusPct + 42): 42 → 66 */
   bonusPct: number
-  /** Consumption multiplier via New-API GroupRatio */
+  /** Uniform consumption multiplier (1.0; channel groups are decoupled from membership) */
   consumeRatio: number
-  /** Short Chinese discount label, e.g. '98 折' */
+  /** Reserved legacy field (empty when consumption discounts are disabled) */
   consumeDiscountLabel: string
   /** Daily & 7-day check-in rules for VIP Center */
   checkinDailyDesc: string
@@ -74,7 +73,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     memberBonusPct: 0,
     bonusPct: 42,
     consumeRatio: 1.0,
-    consumeDiscountLabel: '原价',
+    consumeDiscountLabel: '',
     checkinDailyDesc: '固定 10 分/天（月封 150 分）',
     checkinDay7Chest: 0,
     checkinWeeklyMax: 70,
@@ -86,7 +85,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
   },
   {
     code: 'silver',
-    group: 'silver',
+    group: 'default',
     level: 2,
     name: '白银会员',
     shortName: '白银',
@@ -94,20 +93,20 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     upgradeGift: 100,
     memberBonusPct: 4,
     bonusPct: 46,
-    consumeRatio: 0.99,
-    consumeDiscountLabel: '99 折',
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 80,
     checkinWeeklyMax: 200,
     channelPerk: '标准共享算力池',
     exclusivePerk: '解锁 72h 追单活动与 7 天连签宝箱（周领 200 分）',
-    perkSummary: '全站消耗 99 折 · 解锁 72h 追单活动',
+    perkSummary: '全档位基础加赠 +4% · 解锁 72h 追单活动',
     unlocksCheckinChest: true,
     tone: 'silver',
   },
   {
     code: 'gold',
-    group: 'gold',
+    group: 'default',
     level: 3,
     name: '黄金会员',
     shortName: '黄金',
@@ -115,20 +114,20 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     upgradeGift: 250,
     memberBonusPct: 8,
     bonusPct: 50,
-    consumeRatio: 0.98,
-    consumeDiscountLabel: '98 折',
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 80,
     checkinWeeklyMax: 200,
     channelPerk: '标准高可用算力池',
     exclusivePerk: '大档合计 +50% 满额加赠 · 邀请首充全额返利',
-    perkSummary: '全站消耗 98 折 · 解锁 7 天满签宝箱',
+    perkSummary: '大档合计加赠 +50% · 解锁 7 天满签宝箱',
     unlocksCheckinChest: true,
     tone: 'gold',
   },
   {
     code: 'platinum',
-    group: 'platinum',
+    group: 'default',
     level: 4,
     name: '铂金会员',
     shortName: '铂金',
@@ -136,20 +135,20 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     upgradeGift: 450,
     memberBonusPct: 12,
     bonusPct: 54,
-    consumeRatio: 0.96,
-    consumeDiscountLabel: '96 折',
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 120,
     checkinWeeklyMax: 240,
     channelPerk: '优先排队通道',
     exclusivePerk: '解锁启动器黑金热敏小票皮肤 · 宝箱升级至 +120 分',
-    perkSummary: '全站消耗 96 折 · 解锁黑金热敏小票皮肤',
+    perkSummary: '大档合计加赠 +54% · 解锁黑金热敏小票皮肤',
     unlocksCheckinChest: true,
     tone: 'platinum',
   },
   {
     code: 'diamond',
-    group: 'diamond',
+    group: 'default',
     level: 5,
     name: '钻石会员',
     shortName: '钻石',
@@ -157,20 +156,20 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     upgradeGift: 800,
     memberBonusPct: 16,
     bonusPct: 58,
-    consumeRatio: 0.94,
-    consumeDiscountLabel: '94 折',
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 120,
     checkinWeeklyMax: 240,
     channelPerk: '优先排队通道',
-    exclusivePerk: '全站 94 折高阶消耗 · 晋级一次性领 +800 积分',
-    perkSummary: '全站消耗 94 折 · 高阶加成直通',
+    exclusivePerk: '大档合计 +58% 充能加赠 · 晋级一次性领 +800 积分',
+    perkSummary: '大档合计加赠 +58% · 晋级礼金 +800 分',
     unlocksCheckinChest: true,
     tone: 'diamond',
   },
   {
     code: 'blackgold',
-    group: 'blackgold',
+    group: 'default',
     level: 6,
     name: '黑金会员',
     shortName: '黑金',
@@ -178,20 +177,20 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     upgradeGift: 1200,
     memberBonusPct: 20,
     bonusPct: 62,
-    consumeRatio: 0.91,
-    consumeDiscountLabel: '91 折',
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 180,
     checkinWeeklyMax: 300,
     channelPerk: '免费接入防降智小班池',
     exclusivePerk: '低并发防降智小班池 · 周满签 300 分（一杯奶茶）',
-    perkSummary: '全站消耗 91 折 · 免费接入防降智小班池',
+    perkSummary: '大档合计加赠 +62% · 免费接入防降智小班池',
     unlocksCheckinChest: true,
     tone: 'blackgold',
   },
   {
     code: 'blackdiamond',
-    group: 'blackdiamond',
+    group: 'default',
     level: 7,
     name: '黑钻会员',
     shortName: '黑钻',
@@ -199,14 +198,14 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     upgradeGift: 2000,
     memberBonusPct: 24,
     bonusPct: 66,
-    consumeRatio: 0.88,
-    consumeDiscountLabel: '88 折',
+    consumeRatio: 1.0,
+    consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 180,
     checkinWeeklyMax: 300,
     channelPerk: '顶配极速通道 + 独享月卡优先配额',
-    exclusivePerk: '最高 +66% 充能加赠 + 88 折消耗 · 累计 4,800 晋级礼',
-    perkSummary: '全站消耗 88 折 · 顶配极速通道与优先配额',
+    exclusivePerk: '最高 +66% 充能加赠 · 累计 4,800 晋级礼',
+    perkSummary: '最高 +66% 充能加赠 · 顶配极速通道与优先配额',
     unlocksCheckinChest: true,
     tone: 'blackdiamond',
   },

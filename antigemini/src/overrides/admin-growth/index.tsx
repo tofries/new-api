@@ -536,7 +536,7 @@ export function AdminGrowthOpsPage() {
                       {granting ? (
                         <Loader2 className='size-3.5 animate-spin' />
                       ) : null}
-                      确认发放并同步 New-API 分组/积分
+                      确认发放并同步积分
                     </Button>
                   </form>
                 </CardContent>
