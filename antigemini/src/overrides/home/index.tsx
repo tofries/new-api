@@ -776,13 +776,15 @@ export function Home() {
       <footer className="mp-foot mp-foot-has-cat">
         <div className="mp-wrap mp-foot-in">
           <span>反基米 AntiGemini</span>
-          <a
-            href={altNode.href}
-            rel="noopener noreferrer"
-            style={{ textDecoration: 'underline', fontWeight: 700 }}
-          >
-            打不开/卡顿？{altNode.label}
-          </a>
+          {altNode && (
+            <a
+              href={altNode.href}
+              rel="noopener noreferrer"
+              style={{ textDecoration: 'underline', fontWeight: 700 }}
+            >
+              打不开/卡顿？{altNode.label}
+            </a>
+          )}
         </div>
         <svg viewBox="20 40 510 300" className="mp-foot-cat" aria-hidden="true">
           <Cat still={still} cycle paws={false} />

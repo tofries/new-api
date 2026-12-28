@@ -30,7 +30,7 @@ export function DownloadSlab({ still, release, device, installer, onDownload, on
   const big = (key: InstallerKey, cls: string) => (
     <button type="button" className={`mp-btn mp-huge ${cls}`} onClick={() => onDownload(key)}>
       <Download size={34} strokeWidth={3} className="mp-dl-icon" />
-      <span><b>下载 {INSTALLER_LABEL[key].os} 版</b><small>{INSTALLER_LABEL[key].chip}{getInstaller(release, key) && `，${getInstaller(release, key)!.sizeLabel}`}</small></span>
+      <span><b>下载 {INSTALLER_LABEL[key].os} 版</b><small>{INSTALLER_LABEL[key].chip}{getInstaller(release, key)?.sizeLabel && `，${getInstaller(release, key)?.sizeLabel}`}</small></span>
     </button>
   )
 
@@ -38,15 +38,17 @@ export function DownloadSlab({ still, release, device, installer, onDownload, on
     <div className="mp-slab" data-open={open || undefined} onPointerEnter={() => setOpen(true)} onPointerLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
       <div className="mp-slab-copy">
         <h2>{TITLE[device]}</h2>
-        <p>反基米启动器 v{release.version}，登录后自动配好，打开就能写。</p>
-        {device === 'phone' ? (
+        <p>反基米启动器{release.version && ` v${release.version}`}，登录后自动配好，打开就能写。</p>
+        {device === 'phone' && (
           <button type="button" className="mp-btn mp-huge mp-yellow" onClick={onCopySite}>
             <Copy size={30} strokeWidth={3} />
             <span><b>复制网址</b><small>发到电脑上打开</small></span>
           </button>
-        ) : device === 'other' ? (
+        )}
+        {device === 'other' && (
           <div className="mp-two">{big('macos-arm', 'mp-yellow')}{big('windows', 'mp-white')}</div>
-        ) : (
+        )}
+        {(device === 'mac' || device === 'windows') && (
           <>
             {big(installer, 'mp-yellow')}
             <p className="mp-alt">

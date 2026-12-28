@@ -48,36 +48,39 @@ export interface AlternateNodeInfo {
   href: string
 }
 
-/**
- * Returns the alternate production gateway node (ai.antigemini.com <-> ai2.antigemini.com)
- * while preserving the current pathname and query string (including ?aff= invite codes).
- */
+// Only the two production sites share a gateway. Keep invitation codes
+// without copying unrelated login or reset parameters to another origin.
 export function getAlternateNodeInfo(loc?: {
   hostname: string
   pathname: string
   search: string
-}): AlternateNodeInfo {
-  const resolved =
-    loc ??
-    (typeof window !== 'undefined'
-      ? {
-          hostname: window.location.hostname,
-          pathname: window.location.pathname,
-          search: window.location.search,
-        }
-      : { hostname: 'ai.antigemini.com', pathname: '/', search: '' })
-
-  const isBackup = resolved.hostname.toLowerCase() === 'ai2.antigemini.com'
+}): AlternateNodeInfo | null {
+  const resolved = loc ?? (typeof window !== 'undefined' ? window.location : null)
+  if (!resolved) return null
+  const hostname = resolved.hostname.toLowerCase()
+  if (hostname !== 'ai.antigemini.com' && hostname !== 'ai2.antigemini.com') {
+    return null
+  }
+  const isBackup = hostname === 'ai2.antigemini.com'
   const origin = isBackup ? PRIMARY_PROD_ORIGIN : BACKUP_PROD_ORIGIN
-  const host = isBackup ? 'ai.antigemini.com' : 'ai2.antigemini.com'
-  const suffix = `${resolved.pathname || '/'}${resolved.search || ''}`
+  const url = new URL(origin)
+  url.pathname = resolved.pathname || '/'
+  const invite = new URLSearchParams(resolved.search).get('aff')
+  if (invite) url.searchParams.set('aff', invite)
   return {
     label: isBackup ? '切换主线路 (ai.antigemini.com)' : '切换备用线路 (ai2.antigemini.com)',
     shortLabel: isBackup ? '主线路 (ai)' : '备用线路 (ai2)',
-    host,
+    host: url.hostname,
     origin,
-    href: `${origin}${suffix}`,
+    href: url.href,
   }
+}
+
+function installerPath(url: string): string {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return new URL(url).pathname
+  }
+  return url.startsWith('/') ? url : `/${url}`
 }
 
 /**
@@ -97,11 +100,7 @@ export function buildAcceleratedDownloadUrl(
   if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
     return cleanUrl
   }
-  const pathPart = cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')
-    ? new URL(cleanUrl).pathname
-    : cleanUrl.startsWith('/')
-      ? cleanUrl
-      : `/${cleanUrl}`
+  const pathPart = installerPath(cleanUrl)
   return `${DOWNLOAD_CDN_ORIGIN}${pathPart}`
 }
 
@@ -111,11 +110,7 @@ export function buildAlternateDownloadUrl(
 ): string {
   const cleanUrl = assetUrl.trim()
   if (!cleanUrl) return ''
-  const pathPart = cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')
-    ? new URL(cleanUrl).pathname
-    : cleanUrl.startsWith('/')
-      ? cleanUrl
-      : `/${cleanUrl}`
+  const pathPart = installerPath(cleanUrl)
   const host =
     hostname ??
     (typeof window !== 'undefined' ? window.location.hostname : 'ai.antigemini.com')
@@ -127,37 +122,37 @@ export function buildAlternateDownloadUrl(
 }
 
 export const DEFAULT_RELEASE: LatestReleaseInfo = {
-  tag: 'launcher-v0.2.2',
-  version: '0.2.2',
-  name: 'Antigemini v0.2.2',
-  publishedAt: '2026-12-25T16:28:44Z',
+  tag: '',
+  version: '',
+  name: 'Antigemini',
+  publishedAt: '',
   notes: '内置一键启动 Codex、余额查看、自动登录与三网优选直连',
   platforms: {
     'macos-arm': {
       name: 'antigemini-darwin-arm64.dmg',
-      size: 52798025,
-      sizeLabel: '50.4 MB',
+      size: 0,
+      sizeLabel: '',
       sha256: null,
       url: '/downloads/latest/antigemini-darwin-arm64.dmg',
     },
     'macos-intel': {
       name: 'antigemini-darwin-amd64.dmg',
-      size: 56873280,
-      sizeLabel: '54.2 MB',
+      size: 0,
+      sizeLabel: '',
       sha256: null,
       url: '/downloads/latest/antigemini-darwin-amd64.dmg',
     },
     windows: {
       name: 'antigemini-windows-amd64-setup.exe',
-      size: 36443223,
-      sizeLabel: '34.8 MB',
+      size: 0,
+      sizeLabel: '',
       sha256: null,
       url: '/downloads/latest/antigemini-windows-amd64-setup.exe',
     },
     'windows-arm': {
       name: 'antigemini-windows-arm64-setup.exe',
-      size: 32091588,
-      sizeLabel: '30.6 MB',
+      size: 0,
+      sizeLabel: '',
       sha256: null,
       url: '/downloads/latest/antigemini-windows-arm64-setup.exe',
     },
@@ -240,17 +235,21 @@ export const PROMO_FILMS: PromoFilmItem[] = [
   },
 ]
 
+// Stable paths still work if metadata is unavailable. Only the mirror
+// can tell us which version is really available for download.
 let cachedRelease: LatestReleaseInfo | null = null
+let refreshAt = 0
 
 export async function fetchLatestRelease(): Promise<LatestReleaseInfo> {
-  if (cachedRelease) return cachedRelease
+  if (cachedRelease && Date.now() < refreshAt) return cachedRelease
   try {
-    const res = await fetch('/downloads/latest.json')
+    const res = await fetch('/downloads/latest.json', { signal: AbortSignal.timeout(6000) })
     if (!res.ok) return DEFAULT_RELEASE
     const data = (await res.json()) as Partial<LatestReleaseInfo>
-    if (!data?.version || !data?.platforms) return DEFAULT_RELEASE
+    if (!data?.version || !data?.platforms || !Object.values(data.platforms).some((file) => file?.url)) return DEFAULT_RELEASE
+    refreshAt = Date.now() + 60_000
     cachedRelease = {
-      tag: String(data.tag || DEFAULT_RELEASE.tag),
+      tag: String(data.tag || `launcher-v${data.version}`),
       version: String(data.version),
       name: String(data.name || `Antigemini v${data.version}`),
       publishedAt: String(data.publishedAt || ''),

@@ -88,13 +88,15 @@ export function Footer(props: FooterProps) {
           >
             控制台
           </Link>
-          <a
-            href={altNode.href}
-            rel='noopener noreferrer'
-            className='hover:text-foreground underline underline-offset-4 transition-colors'
-          >
-            {altNode.label}
-          </a>
+          {altNode && (
+            <a
+              href={altNode.href}
+              rel='noopener noreferrer'
+              className='hover:text-foreground underline underline-offset-4 transition-colors'
+            >
+              {altNode.label}
+            </a>
+          )}
         </nav>
 
         <div className='text-muted-foreground text-center sm:text-right'>

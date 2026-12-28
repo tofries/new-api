@@ -123,9 +123,13 @@ export function DownloadPageRoute() {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     )
     let active = true
-    fetchLatestRelease().then((rel) => {
-      if (active) setRelease(rel)
-    })
+    void fetchLatestRelease()
+      .then((rel) => {
+        if (active) setRelease(rel)
+      })
+      .catch(() => {
+        if (active) setRelease(DEFAULT_RELEASE)
+      })
     const prevTitle = document.title
     document.title = '下载反基米启动器'
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
@@ -143,6 +147,7 @@ export function DownloadPageRoute() {
     ['macos-arm', 'windows', 'macos-intel', 'windows-arm'] as InstallerKey[]
   ).filter((k) => k !== key && getInstaller(release, k))
   const altNode = getAlternateNodeInfo()
+  const downloadNode = altNode?.shortLabel ?? '备用线路 (ai2)'
 
   const handleDownload = (targetKey: InstallerKey, useAlternateNode = false) => {
     const targetAsset = getInstaller(release, targetKey)
@@ -158,7 +163,7 @@ export function DownloadPageRoute() {
     setStarted(targetKey)
     toast.success(
       useAlternateNode
-        ? `已切换${altNode.shortLabel}，正在下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`
+        ? `已切换${downloadNode}，正在下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`
         : `正在通过高速节点下载 ${INSTALLER_LABEL[targetKey].os} 版反基米启动器`,
     )
   }
@@ -195,13 +200,11 @@ export function DownloadPageRoute() {
           <div>
             <h1>{started ? '开始下载啦' : '下载启动器'}</h1>
             <p className="mp-dl-file">
-              {started
-                ? '看一眼浏览器的下载栏。'
-                : device === 'phone'
-                  ? ''
-                  : '点一下按钮就开始。'}
+              {started && '看一眼浏览器的下载栏。'}
+              {!started && device !== 'phone' && '点一下按钮就开始。'}
               {label.os} 版，{label.chip}
-              {asset && `，${asset.sizeLabel}`}
+              {release.version && ` · v${release.version}`}
+              {asset?.sizeLabel && `，${asset.sizeLabel}`}
             </p>
             {device === 'phone' && !started && (
               <p className="mp-dl-file">手机上装不了，请在电脑上打开这个页面。</p>
@@ -222,7 +225,7 @@ export function DownloadPageRoute() {
                 disabled={!asset}
                 onClick={() => handleDownload(key, true)}
               >
-                下载慢？换{altNode.shortLabel} 下载
+                下载慢？换{downloadNode} 下载
               </button>
             </div>
             <p className="mp-others">
@@ -248,13 +251,15 @@ export function DownloadPageRoute() {
       <footer className="mp-foot">
         <div className="mp-wrap mp-foot-in">
           <span>反基米 AntiGemini</span>
-          <a
-            href={altNode.href}
-            rel="noopener noreferrer"
-            style={{ textDecoration: 'underline', fontWeight: 700 }}
-          >
-            访问慢/打不开？{altNode.label}
-          </a>
+          {altNode && (
+            <a
+              href={altNode.href}
+              rel="noopener noreferrer"
+              style={{ textDecoration: 'underline', fontWeight: 700 }}
+            >
+              访问慢/打不开？{altNode.label}
+            </a>
+          )}
         </div>
       </footer>
     </div>

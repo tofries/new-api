@@ -114,7 +114,6 @@ describe('Home redemption form empty input feedback', () => {
 
 describe('Beta fixes: direct download assets, alternate node switch, and welcome bonus refresh', () => {
   it('points DEFAULT_RELEASE directly to /downloads/latest/* and preserves query params across ai <-> ai2', () => {
-    expect(DEFAULT_RELEASE.version).toBe('0.2.2')
     expect(DEFAULT_RELEASE.platforms.windows?.url).toBe(
       '/downloads/latest/antigemini-windows-amd64-setup.exe',
     )
@@ -127,16 +126,16 @@ describe('Beta fixes: direct download assets, alternate node switch, and welcome
       pathname: '/register',
       search: '?aff=ABCD',
     })
-    expect(toBackup.origin).toBe('https://ai2.antigemini.com')
-    expect(toBackup.href).toBe('https://ai2.antigemini.com/register?aff=ABCD')
+    expect(toBackup?.origin).toBe('https://ai2.antigemini.com')
+    expect(toBackup?.href).toBe('https://ai2.antigemini.com/register?aff=ABCD')
 
     const toPrimary = getAlternateNodeInfo({
       hostname: 'ai2.antigemini.com',
       pathname: '/download',
       search: '',
     })
-    expect(toPrimary.origin).toBe('https://ai.antigemini.com')
-    expect(toPrimary.href).toBe('https://ai.antigemini.com/download')
+    expect(toPrimary?.origin).toBe('https://ai.antigemini.com')
+    expect(toPrimary?.href).toBe('https://ai.antigemini.com/download')
 
     expect(
       buildAcceleratedDownloadUrl(
@@ -215,6 +214,7 @@ describe('AuthLayout WeChat login/registration hints and ?aff= persistence', () 
     expect(screen.getByText(/可选微信扫码登录 \/ 一键注册（一微信号一号防刷分）/)).toBeInTheDocument()
     expect(screen.queryByText(/邮箱验证码/)).toBeNull()
     expect(getAffiliateCode()).toBe('INVITE77')
+    expect(screen.queryByRole('link', { name: /ai2/ })).toBeNull()
     window.history.replaceState({}, '', '/')
   })
 })

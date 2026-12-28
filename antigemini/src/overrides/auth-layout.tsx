@@ -78,14 +78,18 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </p>
           <p className="text-muted-foreground mt-2 text-center text-xs font-medium tracking-wide">
             新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费
-            {' · '}
-            <a
-              href={altNode.href}
-              rel="noopener noreferrer"
-              className="text-foreground underline underline-offset-4"
-            >
-              打不开/慢？{altNode.shortLabel}
-            </a>
+            {altNode && (
+              <>
+                {' · '}
+                <a
+                  href={altNode.href}
+                  rel="noopener noreferrer"
+                  className="text-foreground underline underline-offset-4"
+                >
+                  打不开/慢？{altNode.shortLabel}
+                </a>
+              </>
+            )}
           </p>
         </div>
       </main>
