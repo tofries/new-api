@@ -138,12 +138,7 @@ export function ContactPageRoute() {
                 <span className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#111] bg-[#fff9db]">
                   <Users size={20} strokeWidth={2.4} aria-hidden="true" />
                 </span>
-                <div>
-                  <h2 className="!text-xl leading-snug">官方用户交流 QQ 群</h2>
-                  <p className="text-xs font-medium text-neutral-500">
-                    安装排障 · 线路故障反馈 · 更新公告
-                  </p>
-                </div>
+                <h2 className="!text-xl leading-snug">官方用户交流 QQ 群</h2>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-neutral-700">
@@ -187,16 +182,11 @@ export function ContactPageRoute() {
                     aria-hidden="true"
                   />
                 </span>
-                <div>
-                  <h2 className="!text-xl leading-snug">人工微信客服</h2>
-                  <p className="text-xs font-medium text-neutral-500">
-                    ¥98 直通卡办理 · 兑换码核查 · 账单协助
-                  </p>
-                </div>
+                <h2 className="!text-xl leading-snug">人工微信客服</h2>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-neutral-700">
-                如需办理 ¥98 进阶直通卡人工发码，或遇到订单、兑换码与账号额度相关的私密问题，可添加官方微信一对一处理。
+                遇到订单、兑换码与账号额度相关的私密问题，可添加官方微信一对一处理。
               </p>
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#111] bg-[#fdf6ec] px-4 py-3">
