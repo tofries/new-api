@@ -16,16 +16,9 @@
 
 .mp-nav { position: sticky; top: 0; z-index: 30; background: var(--paper); border-bottom: 3px solid var(--ink); }
 .mp-nav-in { width: min(1160px, 100% - 40px); margin: auto; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.mp-brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.mp-qq-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700; white-space: nowrap; box-shadow: 2px 2px 0 var(--ink); transition: transform .12s, box-shadow .12s, background-color .12s; cursor: pointer; }
-.mp-qq-pill:hover { background: #fff9e6; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
-.mp-qq-pill:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
-.mp-qq-label { color: #555; font-weight: 600; }
-.mp-qq-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 800; letter-spacing: .02em; }
-.mp-qq-ic { color: #666; flex: none; }
-.mp-qq-ic-ok { color: #0d9488; flex: none; }
 .mp-links { display: flex; gap: 28px; font-weight: 600; font-size: 15px; }
-.mp-links button:hover, .mp-text-btn:hover { text-decoration: underline wavy var(--orange) 2px; text-underline-offset: 6px; }
+.mp-links button:hover, .mp-links a:hover, .mp-text-btn:hover { text-decoration: underline wavy var(--orange) 2px; text-underline-offset: 6px; }
+.mp-links a[aria-current='page'] { text-decoration: underline wavy var(--orange) 2px; text-underline-offset: 6px; }
 .mp-text-btn { font-weight: 600; font-size: 15px; padding: 8px 4px; white-space: nowrap; }
 .mp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; min-height: 52px;
@@ -212,8 +205,6 @@
 
 .mp-still *, .mp-still *::before, .mp-still *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .mp *, .mp *::before, .mp *::after { animation: none !important; transition: none !important; } }
-@media (max-width: 1080px) { .mp-nav-in { gap: 10px; } .mp-links { gap: 16px; font-size: 14px; } .mp-nav-in .mp-row { gap: 8px; } }
-@media (max-width: 920px) { .mp-links { display: none; } }
 @media (max-width: 860px) {
   .mp-links { display: none; }
   .mp-hero, .mp-points, .mp-theater, .mp-slab, .mp-dl { grid-template-columns: minmax(0, 1fr); }
@@ -234,6 +225,5 @@
   .mp-foot-has-cat .mp-foot-in { padding-right: 0; }
   .mp-foot-cat { width: 160px; }
 }
-@media (max-width: 640px) { .mp-brand-group { gap: 8px; } .mp-qq-pill { padding: 0 9px; height: 30px; font-size: 12px; } .mp-qq-label { display: none; } }
 @media (max-width: 520px) { .mp-user-chip { display: none; } }
 @media (max-width: 480px) { .mp-btn:not(.mp-sm, .mp-huge) { padding: 0 19px; } }

@@ -40,6 +40,8 @@ export const PRIMARY_PROD_ORIGIN = 'https://ai.antigemini.com'
 export const BACKUP_PROD_ORIGIN = 'https://ai2.antigemini.com'
 export const DOWNLOAD_CDN_ORIGIN = 'https://dl.antigemini.com'
 export const OFFICIAL_QQ_GROUP = '369594750'
+export const OFFICIAL_SUPPORT_WECHAT = 'cs2ch9'
+export const SUPPORT_FEEDBACK_HINT = `如持续出现网络或服务异常，请加官方 QQ 群 ${OFFICIAL_QQ_GROUP} 反馈`
 
 export interface AlternateNodeInfo {
   label: string

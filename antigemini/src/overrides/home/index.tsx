@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Check, Copy, Download, LayoutDashboard, LogOut } from 'lucide-react'
+import { Copy, Download, LayoutDashboard, LogOut } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -18,7 +18,6 @@ import {
   performCheckin,
 } from '@/features/profile/api'
 import { getAffiliateCode, isApiSuccess, redeemTopupCode } from '@/features/wallet/api'
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { useStatus } from '@/hooks/use-status'
 import { api } from '@/lib/api'
 import { clearAuthenticatedClientState } from '@/lib/auth-session'
@@ -29,7 +28,6 @@ import {
   DEFAULT_RELEASE,
   fetchLatestRelease,
   getAlternateNodeInfo,
-  OFFICIAL_QQ_GROUP,
   quotaToPoints,
   setStartedInstaller,
   triggerFileDownload,
@@ -58,7 +56,6 @@ import '../../memphis/memphis.css'
 
 const DAY_SHAPES = ['circle', 'square', 'tri', 'half', 'circle', 'square', 'tri']
 const TICKER = ['不用 API Key', '不用配代理', '不用改配置', '登录就能用', '每天签到领积分']
-export { OFFICIAL_QQ_GROUP }
 
 type DayState = 'done' | 'today' | 'todo'
 
@@ -109,12 +106,6 @@ export function Home() {
 
   const { device, key } = useInstaller()
   const altNode = getAlternateNodeInfo()
-  const { copiedText: copiedQqGroup, copyToClipboard: copyQqGroup } =
-    useCopyToClipboard({
-      successMessage: `已复制 QQ 群号 ${OFFICIAL_QQ_GROUP}，打开 QQ 搜群即可加入`,
-      errorMessage: `请手动复制 QQ 群号：${OFFICIAL_QQ_GROUP}`,
-    })
-  const qqGroupCopied = copiedQqGroup === OFFICIAL_QQ_GROUP
   const root = useRef<HTMLDivElement>(null)
   const redeemInputRef = useRef<HTMLInputElement>(null)
   const light = useRef({ x: 0, y: 0 })
@@ -610,29 +601,9 @@ export function Home() {
       <BurstLayer still={still} />
       <header className="mp-nav">
         <div className="mp-nav-in">
-          <div className="mp-brand-group">
-            <Link to="/" aria-label="反基米首页">
-              <BrandLogo tone="light" className="h-9 w-auto" />
-            </Link>
-            <button
-              type="button"
-              className="mp-qq-pill"
-              onClick={(e) => {
-                e.stopPropagation()
-                void copyQqGroup(OFFICIAL_QQ_GROUP)
-              }}
-              aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
-              title={`点击复制官方交流 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
-            >
-              <span className="mp-qq-label">QQ群</span>
-              <span className="mp-qq-code">{OFFICIAL_QQ_GROUP}</span>
-              {qqGroupCopied ? (
-                <Check size={13} strokeWidth={2.8} className="mp-qq-ic-ok" aria-hidden="true" />
-              ) : (
-                <Copy size={13} strokeWidth={2.4} className="mp-qq-ic" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+          <Link to="/" aria-label="反基米首页">
+            <BrandLogo tone="light" className="h-9 w-auto" />
+          </Link>
           <nav className="mp-links" aria-label="页面导航">
             <button type="button" onClick={() => scrollToSection('mp-steps')}>
               三步上手
@@ -645,6 +616,9 @@ export function Home() {
             </button>
             <Link to="/pricing" className="mp-nav-link">
               模型价格
+            </Link>
+            <Link to={'/contact' as never} className="mp-nav-link">
+              联系我们
             </Link>
           </nav>
           <div className="mp-row">{navActions}</div>
@@ -805,6 +779,12 @@ export function Home() {
       <footer className="mp-foot mp-foot-has-cat">
         <div className="mp-wrap mp-foot-in">
           <span>反基米 AntiGemini</span>
+          <Link
+            to={'/contact' as never}
+            style={{ textDecoration: 'underline', fontWeight: 700 }}
+          >
+            联系与技术支持
+          </Link>
           {altNode && (
             <a
               href={altNode.href}

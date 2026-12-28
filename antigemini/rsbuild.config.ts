@@ -69,6 +69,25 @@ const MODULE_OVERRIDES = new Map<string, string>([
     ),
     path.resolve(__dirname, 'src/overrides/wallet/affiliate-rewards-card.tsx'),
   ],
+  [
+    path.resolve(WEB_DIR, 'src/features/errors/general-error.tsx'),
+    path.resolve(__dirname, 'src/overrides/errors/general-error.tsx'),
+  ],
+  [
+    path.resolve(WEB_DIR, 'src/features/errors/maintenance-error.tsx'),
+    path.resolve(__dirname, 'src/overrides/errors/maintenance-error.tsx'),
+  ],
+  [
+    path.resolve(WEB_DIR, 'src/lib/handle-server-error.ts'),
+    path.resolve(__dirname, 'src/overrides/handle-server-error.ts'),
+  ],
+  [
+    path.resolve(
+      WEB_DIR,
+      'src/features/playground/components/message/message-error.tsx',
+    ),
+    path.resolve(__dirname, 'src/overrides/playground/message-error.tsx'),
+  ],
 ])
 
 class AntiGeminiModuleOverridePlugin {

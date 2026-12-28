@@ -2,14 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
-  Check,
-  Copy,
   FileText,
   Gift,
   KeyRound,
   Settings2,
   ShieldCheck,
-  Users,
   Wallet,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -40,7 +37,6 @@ import {
 import { useProfile } from '@/features/profile/hooks'
 import { getDisplayName } from '@/features/profile/lib'
 import type { UserProfile } from '@/features/profile/types'
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { useStatus } from '@/hooks/use-status'
 import { getSelf } from '@/lib/api'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
@@ -50,65 +46,7 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import { MemberBadge } from '../../components/member-badge'
 import { TieredCheckinCard } from '../../components/tiered-checkin-card'
-import { OFFICIAL_QQ_GROUP } from '../../memphis/assets'
 import { useMemberState } from '../../memphis/membership'
-
-export function OfficialQqGroupBanner() {
-  const { copiedText, copyToClipboard } = useCopyToClipboard({
-    successMessage: `已复制 QQ 群号 ${OFFICIAL_QQ_GROUP}，打开 QQ 搜群即可加入`,
-    errorMessage: `请手动复制 QQ 群号：${OFFICIAL_QQ_GROUP}`,
-  })
-  const copied = copiedText === OFFICIAL_QQ_GROUP
-
-  return (
-    <Card
-      data-card-hover='false'
-      role='region'
-      aria-label='官方用户交流 QQ 群'
-      className='gap-0 overflow-hidden py-0'
-    >
-      <CardContent className='flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-5'>
-        <div className='flex min-w-0 items-center gap-2.5'>
-          <IconBadge tone='info' size='sm'>
-            <Users />
-          </IconBadge>
-          <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5'>
-            <span className='text-sm font-semibold tracking-tight'>
-              官方交流 QQ 群
-            </span>
-            <span className='text-muted-foreground hidden text-xs sm:inline'>
-              · 安装排障、问题反馈与更新通知
-            </span>
-          </div>
-        </div>
-
-        <div className='flex shrink-0 items-center gap-2'>
-          <span
-            className='bg-muted/70 text-foreground select-all rounded-md px-2.5 py-1 font-mono text-xs font-bold tracking-wider sm:text-sm'
-            title='可点击右侧按钮复制，或在 QQ 中直接搜索群号'
-          >
-            {OFFICIAL_QQ_GROUP}
-          </span>
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            className='h-8 gap-1.5 text-xs'
-            onClick={() => void copyToClipboard(OFFICIAL_QQ_GROUP)}
-            aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
-          >
-            {copied ? (
-              <Check className='size-3.5 text-emerald-600' aria-hidden='true' />
-            ) : (
-              <Copy className='size-3.5' aria-hidden='true' />
-            )}
-            <span>{copied ? '已复制' : '复制群号'}</span>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
 
 function PersonalBannerCard({
   profile,
@@ -418,10 +356,6 @@ function StudentOverviewDashboard() {
       <SectionPageLayout.Title>概览</SectionPageLayout.Title>
       <SectionPageLayout.Content>
         <CardStaggerContainer className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
-          <CardStaggerItem>
-            <OfficialQqGroupBanner />
-          </CardStaggerItem>
-
           <CardStaggerItem>
             <PersonalBannerCard profile={profile} loading={loading} />
           </CardStaggerItem>

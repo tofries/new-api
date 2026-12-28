@@ -44,6 +44,7 @@ export function useTopNavLinks(): TopNavLink[] {
   }
 
   links.push({ title: '下载启动器', href: '/download' })
+  links.push({ title: '联系我们', href: '/contact' })
 
   if (isAdmin) {
     const rankings = modules?.rankings

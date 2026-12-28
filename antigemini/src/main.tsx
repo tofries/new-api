@@ -23,6 +23,7 @@ import './styles/memphis-newapi.css'
 
 import { DevMemberPreviewBar } from './components/dev-member-preview-bar'
 import { AdminGrowthOpsPage } from './overrides/admin-growth'
+import { ContactPageRoute } from './overrides/contact'
 import { DownloadPageRoute } from './overrides/download'
 import { InvitePage } from './overrides/invite'
 import { MembershipPage } from './overrides/membership'
@@ -95,6 +96,13 @@ const receiptRoute = createRoute({
   component: ReceiptShareRoute,
 })
 attachChildRoute(routeTree, 'AntigeminiReceiptRoute', receiptRoute, '/r')
+
+const contactRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/contact',
+  component: ContactPageRoute,
+})
+attachChildRoute(routeTree, 'AntigeminiContactRoute', contactRoute, '/contact')
 
 const rootChildren = (routeTree as unknown as { children?: unknown }).children
 const authRouteNode = Array.isArray(rootChildren)

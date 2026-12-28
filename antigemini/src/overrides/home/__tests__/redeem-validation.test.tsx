@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { toast } from 'sonner'
+
 import * as copyUtil from '@/lib/copy-to-clipboard'
 import * as statusHook from '@/hooks/use-status'
 import * as apiModule from '@/lib/api'
@@ -16,13 +18,18 @@ import {
   buildAlternateDownloadUrl,
   DEFAULT_RELEASE,
   getAlternateNodeInfo,
+  OFFICIAL_QQ_GROUP,
+  OFFICIAL_SUPPORT_WECHAT,
 } from '../../../memphis/assets'
 import { fetchGrowthMembership } from '../../../memphis/membership'
 import { AuthLayout } from '../../auth-layout'
-import { OfficialQqGroupBanner } from '../../overview'
-import { Home, OFFICIAL_QQ_GROUP } from '../index'
+import { ContactPageRoute } from '../../contact'
+import { GeneralError } from '../../errors/general-error'
+import { handleServerError } from '../../handle-server-error'
+import { Home } from '../index'
 
 const navigateMock = vi.fn()
+const historyGoMock = vi.fn()
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -39,6 +46,7 @@ vi.mock('@tanstack/react-router', () => ({
     </a>
   ),
   useNavigate: () => navigateMock,
+  useRouter: () => ({ history: { go: historyGoMock } }),
 }))
 
 vi.mock('../../../memphis/BlockTower', () => ({ BlockTower: () => null }))
@@ -79,6 +87,7 @@ beforeEach(() => {
   navigateMock.mockReset()
   useAuthStore.getState().auth.reset('complete')
   vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+  vi.stubGlobal('scrollTo', vi.fn())
 })
 
 afterEach(() => {
@@ -113,39 +122,72 @@ describe('Home redemption form empty input feedback', () => {
     expect(postSpy).not.toHaveBeenCalled()
   })
 
-  it('displays official QQ group number 369594750 in homepage navbar and copies it on click', async () => {
-    const copySpy = vi.spyOn(copyUtil, 'copyToClipboard').mockResolvedValueOnce(true)
-    const user = userEvent.setup()
-
+  it('links cleanly to /contact from homepage navigation without tacked-on QQ banners', () => {
     renderHome()
 
-    const copyBtn = screen.getByRole('button', {
-      name: `复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`,
-    })
-    expect(copyBtn).toHaveTextContent('QQ群')
-    expect(copyBtn).toHaveTextContent(OFFICIAL_QQ_GROUP)
-    expect(OFFICIAL_QQ_GROUP).toBe('369594750')
-
-    await user.click(copyBtn)
-
-    expect(copySpy).toHaveBeenCalledWith('369594750')
+    const navLink = screen.getByRole('link', { name: '联系我们' })
+    expect(navLink).toHaveAttribute('href', '/contact')
+    expect(
+      screen.queryByRole('button', { name: /复制官方 QQ 群号/ }),
+    ).toBeNull()
   })
 
-  it('displays official QQ group banner 369594750 in dashboard overview and copies it on click', async () => {
-    const copySpy = vi.spyOn(copyUtil, 'copyToClipboard').mockResolvedValueOnce(true)
+  it('renders dedicated /contact page with copyable QQ group 369594750 and WeChat cs2ch9', async () => {
+    const copySpy = vi
+      .spyOn(copyUtil, 'copyToClipboard')
+      .mockResolvedValue(true)
     const user = userEvent.setup()
 
-    render(<OfficialQqGroupBanner />)
+    render(<ContactPageRoute />)
 
-    const banner = screen.getByRole('region', { name: '官方用户交流 QQ 群' })
-    expect(banner).toHaveTextContent('官方交流 QQ 群')
-    expect(banner).toHaveTextContent('369594750')
+    expect(screen.getByRole('heading', { name: '联系与技术支持' })).toBeInTheDocument()
+    expect(screen.getAllByText(OFFICIAL_QQ_GROUP).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText(OFFICIAL_SUPPORT_WECHAT)).toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('button', { name: '复制官方 QQ 群号 369594750' }),
+      screen.getByRole('button', {
+        name: `复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`,
+      }),
     )
     expect(copySpy).toHaveBeenCalledWith('369594750')
-    expect(await screen.findByText('已复制')).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', {
+        name: `复制客服微信号 ${OFFICIAL_SUPPORT_WECHAT}`,
+      }),
+    )
+    expect(copySpy).toHaveBeenCalledWith('cs2ch9')
+  })
+
+  it('shows QQ group feedback guidance on GeneralError and network/5xx toasts only', async () => {
+    const copySpy = vi.spyOn(copyUtil, 'copyToClipboard').mockResolvedValueOnce(true)
+    const toastErrSpy = vi.spyOn(toast, 'error').mockImplementation(() => '' as never)
+    const user = userEvent.setup()
+
+    render(<GeneralError error={{ response: { status: 502 } }} />)
+    expect(screen.getByText('502')).toBeInTheDocument()
+    expect(screen.getByText(OFFICIAL_QQ_GROUP)).toBeInTheDocument()
+    expect(screen.queryByText(/GitHub Issues/i)).toBeNull()
+
+    await user.click(
+      screen.getByRole('button', { name: `复制 QQ 群 ${OFFICIAL_QQ_GROUP}` }),
+    )
+    expect(copySpy).toHaveBeenCalledWith('369594750')
+
+    handleServerError({
+      isAxiosError: true,
+      code: 'ERR_NETWORK',
+      message: 'Network Error',
+    })
+    expect(toastErrSpy).toHaveBeenLastCalledWith('Network Error', {
+      description: expect.stringContaining('369594750'),
+    })
+
+    handleServerError({
+      isAxiosError: true,
+      response: { status: 400, data: { message: '兑换码无效' } },
+    })
+    expect(toastErrSpy).toHaveBeenLastCalledWith('兑换码无效')
   })
 })
 
