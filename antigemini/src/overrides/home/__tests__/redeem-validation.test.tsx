@@ -113,24 +113,22 @@ describe('Home redemption form empty input feedback', () => {
     expect(postSpy).not.toHaveBeenCalled()
   })
 
-  it('displays official QQ group number 369594750 at top of homepage and copies it on click', async () => {
+  it('displays official QQ group number 369594750 in homepage navbar and copies it on click', async () => {
     const copySpy = vi.spyOn(copyUtil, 'copyToClipboard').mockResolvedValueOnce(true)
     const user = userEvent.setup()
 
     renderHome()
 
-    const banner = screen.getByRole('region', { name: '官方用户交流 QQ 群' })
-    expect(banner).toHaveTextContent('官方 QQ 群')
-    expect(banner).toHaveTextContent(OFFICIAL_QQ_GROUP)
-    expect(OFFICIAL_QQ_GROUP).toBe('369594750')
-
     const copyBtn = screen.getByRole('button', {
       name: `复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`,
     })
+    expect(copyBtn).toHaveTextContent('QQ群')
+    expect(copyBtn).toHaveTextContent(OFFICIAL_QQ_GROUP)
+    expect(OFFICIAL_QQ_GROUP).toBe('369594750')
+
     await user.click(copyBtn)
 
     expect(copySpy).toHaveBeenCalledWith('369594750')
-    expect(await screen.findByText('已复制')).toBeInTheDocument()
   })
 
   it('displays official QQ group banner 369594750 in dashboard overview and copies it on click', async () => {

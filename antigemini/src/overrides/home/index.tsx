@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Check, Copy, Download, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { Check, Copy, Download, LayoutDashboard, LogOut } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -608,39 +608,31 @@ export function Home() {
     <div ref={root} className={`mp ${still ? 'mp-still' : ''}`} onClick={pop}>
       <ConfettiField still={still} />
       <BurstLayer still={still} />
-      <div className="mp-qq-bar" role="region" aria-label="官方用户交流 QQ 群">
-        <div className="mp-wrap mp-qq-bar-in">
-          <span className="mp-qq-badge">
-            <Users size={14} strokeWidth={2.6} aria-hidden="true" />
-            官方 QQ 群
-          </span>
-          <span className="mp-qq-desc">安装排障 · 问题反馈 · 福利通知</span>
-          <span className="mp-qq-num" title="点击右侧按钮复制群号，或在 QQ 中搜索该群号">
-            {OFFICIAL_QQ_GROUP}
-          </span>
-          <button
-            type="button"
-            className="mp-qq-copy"
-            onClick={(e) => {
-              e.stopPropagation()
-              void copyQqGroup(OFFICIAL_QQ_GROUP)
-            }}
-            aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
-          >
-            {qqGroupCopied ? (
-              <Check size={14} strokeWidth={2.8} aria-hidden="true" />
-            ) : (
-              <Copy size={14} strokeWidth={2.6} aria-hidden="true" />
-            )}
-            <span>{qqGroupCopied ? '已复制' : '复制群号'}</span>
-          </button>
-        </div>
-      </div>
       <header className="mp-nav">
         <div className="mp-nav-in">
-          <Link to="/" aria-label="反基米首页">
-            <BrandLogo tone="light" className="h-9 w-auto" />
-          </Link>
+          <div className="mp-brand-group">
+            <Link to="/" aria-label="反基米首页">
+              <BrandLogo tone="light" className="h-9 w-auto" />
+            </Link>
+            <button
+              type="button"
+              className="mp-qq-pill"
+              onClick={(e) => {
+                e.stopPropagation()
+                void copyQqGroup(OFFICIAL_QQ_GROUP)
+              }}
+              aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
+              title={`点击复制官方交流 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
+            >
+              <span className="mp-qq-label">QQ群</span>
+              <span className="mp-qq-code">{OFFICIAL_QQ_GROUP}</span>
+              {qqGroupCopied ? (
+                <Check size={13} strokeWidth={2.8} className="mp-qq-ic-ok" aria-hidden="true" />
+              ) : (
+                <Copy size={13} strokeWidth={2.4} className="mp-qq-ic" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           <nav className="mp-links" aria-label="页面导航">
             <button type="button" onClick={() => scrollToSection('mp-steps')}>
               三步上手

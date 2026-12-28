@@ -65,35 +65,40 @@ export function OfficialQqGroupBanner() {
       data-card-hover='false'
       role='region'
       aria-label='官方用户交流 QQ 群'
-      className='gap-0 overflow-hidden border-[#111111] bg-[#ffd23f] py-0 text-[#111111] dark:border-[#ffd23f] dark:bg-[#2b2514] dark:text-[#f7f1e5]'
+      className='gap-0 overflow-hidden py-0'
     >
-      <CardContent className='flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5'>
-        <div className='flex min-w-0 flex-wrap items-center gap-2 sm:gap-3'>
-          <span className='inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-2.5 py-0.5 text-xs font-extrabold text-[#ffd23f] dark:bg-[#ffd23f] dark:text-[#111111]'>
-            <Users className='size-3.5' aria-hidden='true' />
-            官方交流 QQ 群
-          </span>
-          <span className='text-xs font-semibold sm:text-sm'>
-            安装排障 · 问题反馈 · 福利通知，欢迎进群
-          </span>
+      <CardContent className='flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-5'>
+        <div className='flex min-w-0 items-center gap-2.5'>
+          <IconBadge tone='info' size='sm'>
+            <Users />
+          </IconBadge>
+          <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5'>
+            <span className='text-sm font-semibold tracking-tight'>
+              官方交流 QQ 群
+            </span>
+            <span className='text-muted-foreground hidden text-xs sm:inline'>
+              · 安装排障、问题反馈与更新通知
+            </span>
+          </div>
         </div>
 
         <div className='flex shrink-0 items-center gap-2'>
           <span
-            className='select-all rounded-lg border-2 border-[#111111] bg-white px-2.5 py-0.5 font-mono text-sm font-black tracking-wider text-[#111111] dark:border-[#ffd23f] dark:bg-[#161822] dark:text-[#ffd23f]'
+            className='bg-muted/70 text-foreground select-all rounded-md px-2.5 py-1 font-mono text-xs font-bold tracking-wider sm:text-sm'
             title='可点击右侧按钮复制，或在 QQ 中直接搜索群号'
           >
             {OFFICIAL_QQ_GROUP}
           </span>
           <Button
             type='button'
+            variant='outline'
             size='sm'
-            className='h-8 gap-1.5 rounded-full border-2 border-[#111111] bg-[#ff7eb6] px-3 text-xs font-extrabold text-[#111111] hover:bg-[#ff66a8] dark:border-[#ffd23f]'
+            className='h-8 gap-1.5 text-xs'
             onClick={() => void copyToClipboard(OFFICIAL_QQ_GROUP)}
             aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
           >
             {copied ? (
-              <Check className='size-3.5' aria-hidden='true' />
+              <Check className='size-3.5 text-emerald-600' aria-hidden='true' />
             ) : (
               <Copy className='size-3.5' aria-hidden='true' />
             )}
