@@ -43,10 +43,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
   const authCapabilities =
     !passwordRegisterEnabled && wechatLoginEnabled
-      ? [
-          '老用户支持账号密码登录',
-          '新用户仅支持微信扫码一键注册（一微信号一号防刷分）',
-        ]
+      ? []
       : [
           '支持账号密码登录',
           wechatLoginEnabled ? '可选微信扫码登录 / 一键注册（一微信号一号防刷分）' : null,
@@ -83,10 +80,14 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             <Cat still={still} cycle paws />
           </svg>
           <div className="ag-auth-card">{children}</div>
-          <p className="text-muted-foreground mt-4 text-center text-xs font-medium tracking-wide">
-            {authCapabilities.join(' · ')}
-          </p>
-          <p className="text-muted-foreground mt-2 text-center text-xs font-medium tracking-wide">
+          {authCapabilities.length > 0 && (
+            <p className="text-muted-foreground mt-4 text-center text-xs font-medium tracking-wide">
+              {authCapabilities.join(' · ')}
+            </p>
+          )}
+          <p
+            className={`text-muted-foreground ${authCapabilities.length > 0 ? 'mt-2' : 'mt-4'} text-center text-xs font-medium tracking-wide`}
+          >
             新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费
             {altNode && (
               <>

@@ -127,7 +127,7 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
           <ShieldCheck className='h-4 w-4' />
           <AlertTitle>新用户注册已暂停</AlertTitle>
           <AlertDescription>
-            当前站点已暂停新用户注册，已注册老用户可直接前往登录页登录。
+            当前站点已暂停新用户注册，内测用户可直接前往登录页登录。
           </AlertDescription>
         </Alert>
         <Link
@@ -147,14 +147,14 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
           <ShieldCheck className='h-4 w-4' />
           <AlertTitle>已关闭用户名密码注册</AlertTitle>
           <AlertDescription>
-            当前仅允许受支持的第三方方式注册；已注册老用户请直接前往登录页登录。
+            当前仅允许受支持的第三方方式注册；内测用户请直接前往登录页登录。
           </AlertDescription>
         </Alert>
         <Link
           to='/sign-in'
           className='hover:text-primary text-center text-sm font-medium underline underline-offset-4'
         >
-          前往老用户登录
+          前往登录
         </Link>
       </div>
     )
@@ -165,9 +165,6 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
       <Alert>
         <ShieldCheck className='h-4 w-4 text-[#22C3B5]' />
         <AlertTitle>新用户请使用微信扫码注册</AlertTitle>
-        <AlertDescription>
-          当前已关闭用户名密码注册，微信扫码进入服务号发送 5 位数字即可一键注册并自动登录（一微信号对应一个账号）。
-        </AlertDescription>
       </Alert>
 
       <LegalConsent
@@ -191,7 +188,7 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
       </Button>
 
       <p className='text-muted-foreground text-center text-xs'>
-        已注册老用户仍可正常使用用户名和密码登录，
+        内测用户仍可正常使用用户名和密码登录，
         <Link
           to='/sign-in'
           className='text-foreground hover:text-primary font-medium underline underline-offset-4'

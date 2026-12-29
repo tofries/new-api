@@ -298,7 +298,7 @@ describe('AuthLayout WeChat login/registration hints and ?aff= persistence', () 
     window.history.replaceState({}, '', '/')
   })
 
-  it('shows WeChat-only registration copy in AuthLayout when password_register_enabled is false', () => {
+  it('hides the redundant capability caption in AuthLayout when password_register_enabled is false', () => {
     vi.spyOn(statusHook, 'useStatus').mockReturnValue({
       status: {
         wechat_login: true,
@@ -314,8 +314,8 @@ describe('AuthLayout WeChat login/registration hints and ?aff= persistence', () 
       </AuthLayout>,
     )
 
-    expect(screen.getByText(/老用户支持账号密码登录/)).toBeInTheDocument()
-    expect(screen.getByText(/新用户仅支持微信扫码一键注册/)).toBeInTheDocument()
+    expect(screen.queryByText(/老用户支持账号密码登录/)).toBeNull()
+    expect(screen.queryByText(/新用户仅支持微信扫码一键注册/)).toBeNull()
   })
 })
 
@@ -356,13 +356,15 @@ describe('SignUpForm WeChat-only registration override', () => {
       </QueryClientProvider>,
     )
 
-    // Username/password registration controls must not be rendered
+    // Username/password registration controls and verbose small copy must not be rendered
     expect(screen.queryByLabelText(/Username/i)).toBeNull()
     expect(screen.queryByLabelText(/Password/i)).toBeNull()
     expect(screen.queryByRole('button', { name: /Create account/i })).toBeNull()
+    expect(screen.queryByText(/当前已关闭用户名密码注册，微信扫码进入服务号/)).toBeNull()
     expect(getAffiliateCode()).toBe('WXONLY99')
 
-    // Existing-user sign-in link and WeChat registration CTA must be present
+    // Beta-user sign-in link and WeChat registration CTA must be present
+    expect(screen.getByText(/内测用户仍可正常使用用户名和密码登录/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /立即前往登录/ })).toHaveAttribute('href', '/sign-in')
     const wxBtn = screen.getByRole('button', { name: /微信扫码一键注册/ })
     await user.click(wxBtn)
