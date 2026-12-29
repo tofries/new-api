@@ -382,4 +382,36 @@ describe('AntiGemini Wallet purchase links and redemption flow', () => {
       postSpy.mock.calls.filter(([url]) => url === '/api/user/amount'),
     ).toHaveLength(0)
   })
+
+  it('shows V6 opening-offer copy and USD/CNY official equivalents on every tier card', async () => {
+    setupWalletApiMocks()
+    renderWallet()
+
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-sku-equivalent="card_38"]'),
+      ).not.toBeNull()
+    })
+
+    // Every SKU card renders its USD and CNY official equivalence
+    for (const skuCode of ['card_6', 'card_18', 'card_38', 'card_68', 'card_98']) {
+      const eq = document.querySelector(`[data-sku-equivalent="${skuCode}"]`)
+      expect(eq).not.toBeNull()
+      expect(eq?.textContent).toMatch(/\$\d+\.\d{2}/)
+      expect(eq?.textContent).toMatch(/¥\d+(\.\d)?/)
+    }
+
+    // ¥38 tier for Normal user (0 growth -> Gold): 3800 + 76 (2%) + 450 (11.8% opening) + 350 (gift) = 4676 pts = $32.25 / ¥233.8
+    const eq38 = document.querySelector('[data-sku-equivalent="card_38"]')
+    expect(eq38?.textContent).toContain('$32.25')
+    expect(eq38?.textContent).toContain('¥233.8')
+
+    // Uses "开业优惠" wording instead of "主力档额外加赠" / "档位额外加赠"
+    expect(screen.queryByText(/主力档额外加赠/)).toBeNull()
+    expect(screen.queryByText(/档位额外加赠/)).toBeNull()
+    expect(screen.getAllByText('开业优惠 · 额外多赠').length).toBeGreaterThanOrEqual(4)
+    expect(
+      document.querySelector('[data-corner-extra="card_38"]')?.textContent,
+    ).toBe('开业优惠 +11.8%')
+  })
 })

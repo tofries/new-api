@@ -6,13 +6,14 @@ import { api, getSelf } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
 /**
- * Membership & Composable Real-Time Bonus Model
+ * V6 Restrained Hard-Currency & Composable Real-Time Bonus Model
  * - Surface recharge anchor: ¥1 = 100 积分
  * - Transparent API settlement: 145 积分 = $1.00 official API quota (500,000 quota units)
+ * - Reference FX: 1 USD = ¥7.25 -> 145 积分 = $1.00 = ¥7.25 official value (100 pts = ¥5.00)
  * - Composable Bonus Architecture (evaluated against post-purchase tier `resultingTier`):
- *   Total Bonus = (a) Member Base Bonus (0% → +24%, applies even on ¥6)
- *               + (b) Tier Extra Bonus (¥6: 0%, ¥18: +17%, ¥38/¥68/¥98: +42%)
- *               + (c) Activity Bonus (e.g. 72h OTO leapfrog to Diamond +58%)
+ *   Total Bonus = (a) Member Base Bonus (0% → +10%, applies even on ¥6)
+ *               + (b) Opening Offer Extra Bonus (¥6: 0%, ¥18: +5%/+90, ¥38: +11.8%/+450, ¥68: +14.7%/+1000, ¥98: +15.3%/+1500)
+ *               + (c) Activity Bonus (e.g. 72h OTO leapfrog to Diamond base +6%)
  *               + (d) Upgrade Gift Points (folded into total bonus % & points for clear comparison)
  */
 export const POINTS_PER_USD = 145
@@ -38,9 +39,9 @@ export interface MemberTierSpec {
   threshold: number
   /** One-time bonus points granted upon first reaching this tier */
   upgradeGift: number
-  /** Built-in member base bonus % on ALL tiers (including ¥6): 0, 4, 8, 12, 16, 20, 24 */
+  /** Built-in member base bonus % on ALL tiers (including ¥6): 0, 1, 2, 4, 6, 8, 10 */
   memberBonusPct: number
-  /** Combined full-tier recharge bonus % on ¥38/¥68/¥98 (memberBonusPct + 42): 42 → 66 */
+  /** Combined flagship ¥38 opening bonus % (memberBonusPct + 11.8): 11.8 → 21.8 */
   bonusPct: number
   /** Uniform consumption multiplier (1.0; channel groups are decoupled from membership) */
   consumeRatio: number
@@ -71,7 +72,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 0,
     upgradeGift: 0,
     memberBonusPct: 0,
-    bonusPct: 42,
+    bonusPct: 11.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: '固定 10 分/天（月封 150 分）',
@@ -91,8 +92,8 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     shortName: '白银',
     threshold: 6,
     upgradeGift: 100,
-    memberBonusPct: 4,
-    bonusPct: 46,
+    memberBonusPct: 1,
+    bonusPct: 12.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -100,7 +101,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 200,
     channelPerk: '标准共享算力池',
     exclusivePerk: '解锁 72h 追单活动与 7 天连签宝箱（周领 200 分）',
-    perkSummary: '全档位基础加赠 +4% · 解锁 72h 追单活动',
+    perkSummary: '全档位基础加赠 +1% · 解锁 72h 追单活动',
     unlocksCheckinChest: true,
     tone: 'silver',
   },
@@ -112,16 +113,16 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     shortName: '黄金',
     threshold: 38,
     upgradeGift: 250,
-    memberBonusPct: 8,
-    bonusPct: 50,
+    memberBonusPct: 2,
+    bonusPct: 13.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 80,
     checkinWeeklyMax: 200,
     channelPerk: '标准高可用算力池',
-    exclusivePerk: '大档合计 +50% 满额加赠 · 邀请首充全额返利',
-    perkSummary: '大档合计加赠 +50% · 解锁 7 天满签宝箱',
+    exclusivePerk: '主力档开业优惠叠会员 +13.8% · 邀请首充全额返利',
+    perkSummary: '主力档开业合计 +13.8% · 解锁 7 天满签宝箱',
     unlocksCheckinChest: true,
     tone: 'gold',
   },
@@ -133,8 +134,8 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     shortName: '铂金',
     threshold: 88,
     upgradeGift: 450,
-    memberBonusPct: 12,
-    bonusPct: 54,
+    memberBonusPct: 4,
+    bonusPct: 15.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -142,7 +143,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 240,
     channelPerk: '优先排队通道',
     exclusivePerk: '解锁启动器黑金热敏小票皮肤 · 宝箱升级至 +120 分',
-    perkSummary: '大档合计加赠 +54% · 解锁黑金热敏小票皮肤',
+    perkSummary: '主力档开业合计 +15.8% · 解锁黑金热敏小票皮肤',
     unlocksCheckinChest: true,
     tone: 'platinum',
   },
@@ -154,16 +155,16 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     shortName: '钻石',
     threshold: 168,
     upgradeGift: 800,
-    memberBonusPct: 16,
-    bonusPct: 58,
+    memberBonusPct: 6,
+    bonusPct: 17.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 120,
     checkinWeeklyMax: 240,
     channelPerk: '优先排队通道',
-    exclusivePerk: '大档合计 +58% 充能加赠 · 晋级一次性领 +800 积分',
-    perkSummary: '大档合计加赠 +58% · 晋级礼金 +800 分',
+    exclusivePerk: '全档位基础 +6% · 晋级一次性领 +800 积分',
+    perkSummary: '主力档开业合计 +17.8% · 晋级礼金 +800 分',
     unlocksCheckinChest: true,
     tone: 'diamond',
   },
@@ -175,8 +176,8 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     shortName: '黑金',
     threshold: 328,
     upgradeGift: 1200,
-    memberBonusPct: 20,
-    bonusPct: 62,
+    memberBonusPct: 8,
+    bonusPct: 19.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -184,7 +185,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 300,
     channelPerk: '免费接入防降智小班池',
     exclusivePerk: '低并发防降智小班池 · 周满签 300 分（一杯奶茶）',
-    perkSummary: '大档合计加赠 +62% · 免费接入防降智小班池',
+    perkSummary: '主力档开业合计 +19.8% · 免费接入防降智小班池',
     unlocksCheckinChest: true,
     tone: 'blackgold',
   },
@@ -196,16 +197,16 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     shortName: '黑钻',
     threshold: 588,
     upgradeGift: 2000,
-    memberBonusPct: 24,
-    bonusPct: 66,
+    memberBonusPct: 10,
+    bonusPct: 21.8,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 180,
     checkinWeeklyMax: 300,
     channelPerk: '顶配极速通道 + 独享月卡优先配额',
-    exclusivePerk: '最高 +66% 充能加赠 · 累计 4,800 晋级礼',
-    perkSummary: '最高 +66% 充能加赠 · 顶配极速通道与优先配额',
+    exclusivePerk: '会员基础 +10% 叠开业优惠 · 累计 4,800 晋级礼',
+    perkSummary: '主力档开业合计 +21.8% · 顶配极速通道与优先配额',
     unlocksCheckinChest: true,
     tone: 'blackdiamond',
   },
@@ -228,7 +229,9 @@ export interface RechargeSkuSpec {
   subtitle: string
   priceCny: number
   basePoints: number
-  /** Extra tier bonus % shown in top-right badge (¥6: 0, ¥18: +17%, ¥38/¥68/¥98: +42%) */
+  /** Exact V6 opening offer bonus points (¥6: 0, ¥18: +90, ¥38: +450, ¥68: +1000, ¥98: +1500) */
+  extraBonusPoints: number
+  /** Opening offer bonus % shown in top-right badge (¥6: 0, ¥18: +5%, ¥38: +11.8%, ¥68: +14.7%, ¥98: +15.3%) */
   extraBonusPct: number
   featured?: boolean
   featuredTag?: string
@@ -239,44 +242,49 @@ export const RECHARGE_SKUS: readonly RechargeSkuSpec[] = [
   {
     code: 'card_6',
     name: '体验卡',
-    subtitle: '轻装试水，享会员基础加赠',
+    subtitle: '零水分基准档 · 轻装试水',
     priceCny: 6,
     basePoints: 600,
+    extraBonusPoints: 0,
     extraBonusPct: 0,
   },
   {
     code: 'card_18',
     name: '课设卡',
-    subtitle: '应付单次常规作业',
+    subtitle: '开业优惠 · 应付单次课设',
     priceCny: 18,
     basePoints: 1800,
-    extraBonusPct: 17,
+    extraBonusPoints: 90,
+    extraBonusPct: 5,
   },
   {
     code: 'card_38',
     name: '熬夜主力卡',
-    subtitle: '满额额外加赠起充档',
+    subtitle: '开业优惠主推 · 多数同学选择',
     priceCny: 38,
     basePoints: 3800,
-    extraBonusPct: 42,
+    extraBonusPoints: 450,
+    extraBonusPct: 11.8,
     featured: true,
-    featuredTag: '主推 · 多数同学选择',
+    featuredTag: '开业优惠 · 多数同学选择',
   },
   {
     code: 'card_68',
-    name: '囤货卡',
-    subtitle: '同享满额额外加赠',
+    name: '囤货无忧卡',
+    subtitle: '开业优惠多赠 · 囤货更划算',
     priceCny: 68,
     basePoints: 6800,
-    extraBonusPct: 42,
+    extraBonusPoints: 1000,
+    extraBonusPct: 14.7,
   },
   {
     code: 'card_98',
     name: '进阶直通卡',
-    subtitle: '一步升铂金，满额加赠',
+    subtitle: '一步升铂金 · 享开业多赠',
     priceCny: 98,
     basePoints: 9800,
-    extraBonusPct: 42,
+    extraBonusPoints: 1500,
+    extraBonusPct: 15.3,
   },
 ] as const
 
@@ -309,6 +317,8 @@ export interface ComputedSkuOffer {
   reasons: BonusReasonItem[]
   isOtoApplied: boolean
   effectiveUsd: number
+  equivalentUsd: number
+  equivalentCny: number
   virtualFold: number
   growthGain: number
   resultingTier: MemberTierSpec
@@ -364,6 +374,25 @@ export interface RemoteMembershipSnapshot {
 export function formatBonusPct(pct: number): string {
   const rounded = Math.round(pct * 10) / 10
   return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`
+}
+
+export function pointsToOfficialUsd(points: number): number {
+  if (!points || points <= 0) return 0
+  return points / POINTS_PER_USD
+}
+
+export function pointsToOfficialCny(points: number): number {
+  if (!points || points <= 0) return 0
+  return (points / POINTS_PER_USD) * VIRTUAL_USD_TO_CNY
+}
+
+export function formatOfficialUsd(usd: number): string {
+  return `$${usd.toFixed(2)}`
+}
+
+export function formatOfficialCny(cny: number): string {
+  const rounded = Math.round(cny * 10) / 10
+  return Number.isInteger(rounded) ? `¥${rounded}` : `¥${rounded.toFixed(1)}`
 }
 
 export function getTierByCode(code?: string | null): MemberTierSpec {
@@ -450,8 +479,8 @@ export function computeSkuOffer(
   const memberBonusPct = resultingTier.memberBonusPct
   const memberBonusPoints = Math.round((sku.basePoints * memberBonusPct) / 100)
 
+  const skuExtraBonusPoints = sku.extraBonusPoints
   const skuExtraBonusPct = sku.extraBonusPct
-  const skuExtraBonusPoints = Math.round((sku.basePoints * skuExtraBonusPct) / 100)
 
   let isOtoApplied = false
   let activityBonusPct = 0
@@ -468,7 +497,7 @@ export function computeSkuOffer(
   }
   const activityBonusPoints = Math.round((sku.basePoints * activityBonusPct) / 100)
 
-  const cornerExtraPct = skuExtraBonusPct + activityBonusPct
+  const cornerExtraPct = Math.round((skuExtraBonusPct + activityBonusPct) * 10) / 10
   const rechargeBonusPoints =
     memberBonusPoints + skuExtraBonusPoints + activityBonusPoints
 
@@ -492,7 +521,7 @@ export function computeSkuOffer(
   if (skuExtraBonusPoints > 0) {
     reasons.push({
       id: 'sku',
-      label: sku.code === 'card_38' ? '主力档额外加赠' : '档位额外加赠',
+      label: '开业优惠 · 额外多赠',
       pctLabel: `+${formatBonusPct(skuExtraBonusPct)}`,
       points: skuExtraBonusPoints,
       tone: 'sku',
@@ -522,7 +551,9 @@ export function computeSkuOffer(
   }
 
   const activeRatio = resultingTier.consumeRatio
-  const effectiveUsd = grandTotalPoints / POINTS_PER_USD / activeRatio
+  const equivalentUsd = pointsToOfficialUsd(grandTotalPoints)
+  const equivalentCny = pointsToOfficialCny(grandTotalPoints)
+  const effectiveUsd = equivalentUsd / activeRatio
   const virtualFold = (sku.priceCny / (effectiveUsd * VIRTUAL_USD_TO_CNY)) * 10
 
   return {
@@ -545,6 +576,8 @@ export function computeSkuOffer(
     reasons,
     isOtoApplied,
     effectiveUsd,
+    equivalentUsd,
+    equivalentCny,
     virtualFold,
     growthGain,
     resultingTier,

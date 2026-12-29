@@ -159,15 +159,15 @@ export function MembershipPage() {
       desc:
         selectedTier.memberBonusPct > 0
           ? `充任意档位（含 ¥6 体验卡）均自动享受 +${selectedTier.memberBonusPct}% 会员基础加赠`
-          : '升级至白银（累计 6 成长值）起全档位解锁 +4%～+24% 会员基础加赠',
+          : '升级至白银（累计 6 成长值）起全档位解锁 +1%～+10% 会员基础加赠',
       active: isSelectedUnlocked && selectedTier.memberBonusPct > 0,
     },
     {
       key: 'big-bonus',
       icon: Flame,
-      title: '大档充能满额加赠',
+      title: '主力档开业优惠合计',
       value: `+${selectedTier.bonusPct}%`,
-      desc: `¥38 / ¥68 / ¥98 叠加 +42% 档位加赠，本级合计 +${selectedTier.bonusPct}%（平价不减扣）`,
+      desc: `¥38 主力档叠加开业优惠额外多赠 +11.8%（+450 分），本级合计 +${selectedTier.bonusPct}%`,
       active: isSelectedUnlocked,
     },
     {
@@ -663,7 +663,7 @@ export function MembershipPage() {
                           <span>
                             已达最高黑钻等级（累计成长值{' '}
                             <span className='font-mono'>{member.growthPoints}</span>
-                            ）· 全站最高 +66% 充能加赠与专属权益永久生效
+                            ）· 全站最高 +10% 会员基础加赠与全部开业优惠永久生效
                           </span>
                         </div>
                         <span className='font-mono text-xs opacity-80'>
@@ -789,7 +789,7 @@ export function MembershipPage() {
                       <p className='text-muted-foreground text-xs leading-relaxed'>
                         {member.recommendedUpgrade
                           ? `距「${member.recommendedUpgrade.targetTierName}」差 ${member.recommendedUpgrade.gapGrowth} 成长值，本单达标即按新等级实时结算加赠。`
-                          : '你已达黑钻最高等级，每次充能均享最高 +66% 满额加赠。'}
+                          : '你已达黑钻最高等级，每次充能均享最高 +10% 会员基础加赠叠加开业优惠。'}
                       </p>
                     </div>
                     <Button
@@ -857,7 +857,7 @@ export function MembershipPage() {
                       </div>
                       <p className='text-muted-foreground text-xs leading-relaxed'>
                         {member.otoActive
-                          ? '首单后 72 小时内追充 ¥38 主力卡，可直接跳级按钻石档 +58% 结算，再叠加升级礼金。'
+                          ? '首单后 72 小时内追充 ¥38 主力卡，可直接跳级按钻石档基础 +6% 叠开业优惠结算，再享升级礼金。'
                           : `${member.tier.checkinDailyDesc}；高等级可解锁最高 300 分/周（一杯奶茶）连签宝箱。`}
                       </p>
                     </div>

@@ -67,6 +67,8 @@ import {
   computeSkuOffer,
   DEFAULT_QUOTA_PER_UNIT,
   formatBonusPct,
+  formatOfficialCny,
+  formatOfficialUsd,
   POINTS_PER_USD,
   quotaToPoints145,
   RECHARGE_SKUS,
@@ -525,7 +527,7 @@ function AntigeminiWalletPage({
                       选择充能档位
                     </h2>
                     <p className='text-muted-foreground mt-0.5 text-xs sm:text-sm'>
-                      总加赠 = 会员基础加赠 + 档位额外加赠 + 活动/升级礼金 · 本单达标升级即按新等级实时结算
+                      总加赠 = 会员基础加赠 + 开业优惠额外多赠 + 活动/升级礼金 · 按 145 积分 = $1（约 ¥7.25）透明换算官方额度
                     </p>
                   </div>
 
@@ -554,8 +556,8 @@ function AntigeminiWalletPage({
                     ) {
                       dynamicSubtitle =
                         offer.unlockedTiers.length > 0
-                          ? `一步升${offer.resultingTier.shortName}，满额加赠`
-                          : '大额储备，同享满额加赠'
+                          ? `一步升${offer.resultingTier.shortName} · 享开业多赠`
+                          : '大额储备 · 享开业最高多赠'
                     }
 
                     let bonusStripClass = 'bg-muted/55 text-muted-foreground'
@@ -603,7 +605,7 @@ function AntigeminiWalletPage({
                                   <span>已选</span>
                                 </>
                               ) : (
-                                '满额起充'
+                                '开业特惠'
                               )}
                             </span>
                           </div>
@@ -632,7 +634,7 @@ function AntigeminiWalletPage({
                                 </p>
                               </div>
 
-                              {/* 1(b) 右上角明确展示档位/活动额外加赠比例 */}
+                              {/* 1(b) 右上角明确展示开业优惠额外多赠比例 */}
                               {offer.cornerExtraPct > 0 ? (
                                 <span
                                   data-corner-extra={offer.sku.code}
@@ -643,7 +645,7 @@ function AntigeminiWalletPage({
                                       : 'ag-extra-pill',
                                   )}
                                 >
-                                  额外 +{formatBonusPct(offer.cornerExtraPct)}
+                                  开业优惠 +{formatBonusPct(offer.cornerExtraPct)}
                                 </span>
                               ) : (
                                 <span
@@ -695,6 +697,23 @@ function AntigeminiWalletPage({
                                   分
                                 </span>
                               </div>
+                            </div>
+
+                            {/* 对应官方美元额度与人民币等值换算 */}
+                            <div
+                              data-sku-equivalent={offer.sku.code}
+                              className='bg-muted/45 text-muted-foreground mt-2 flex items-center justify-between gap-1.5 rounded-lg border border-dashed px-2.5 py-1.5 text-[11px] tabular-nums'
+                            >
+                              <span className='shrink-0 font-medium'>
+                                约等值官方
+                              </span>
+                              <span className='text-foreground font-mono font-semibold whitespace-nowrap'>
+                                {formatOfficialUsd(offer.equivalentUsd)}
+                                <span className='text-muted-foreground mx-1 font-normal'>
+                                  /
+                                </span>
+                                {formatOfficialCny(offer.equivalentCny)}
+                              </span>
                             </div>
 
                             {/* 2(a) 最大字号突出展示「当前总加赠」（含升级额外积分） */}
@@ -838,6 +857,11 @@ function AntigeminiWalletPage({
                           <strong className='text-foreground font-bold'>
                             共得 {grandTotalPoints.toLocaleString()} 积分
                           </strong>
+                          <span className='text-muted-foreground ml-1.5 text-xs'>
+                            （约等值官方{' '}
+                            {formatOfficialUsd(selectedOffer.equivalentUsd)} /{' '}
+                            {formatOfficialCny(selectedOffer.equivalentCny)}）
+                          </span>
                         </span>
                       </div>
 
@@ -865,7 +889,7 @@ function AntigeminiWalletPage({
                           本次充能累计成长值 +{selectedOffer.growthGain}
                           {member.nextTier
                             ? `，距离「${member.nextTier.name}」（基础加赠 +${member.nextTier.memberBonusPct}%）还差 ${Math.max(0, member.pointsToNext - selectedOffer.growthGain)} 成长值。`
-                            : '，当前已享黑钻最高 +66% 充能加赠与全部会员权益。'}
+                            : '，当前已享黑钻最高 +10% 会员基础加赠与全部开业优惠权益。'}
                         </p>
                       )}
                     </div>
@@ -1059,6 +1083,13 @@ function AntigeminiWalletPage({
             <span className='font-semibold'>预计实得总计</span>
             <span className='font-mono text-base font-black'>
               {grandTotalPoints.toLocaleString()} 积分
+            </span>
+          </div>
+          <div className='flex items-center justify-between text-xs'>
+            <span className='text-muted-foreground'>约等值官方额度</span>
+            <span className='font-mono font-semibold tabular-nums'>
+              {formatOfficialUsd(selectedOffer.equivalentUsd)} ·{' '}
+              {formatOfficialCny(selectedOffer.equivalentCny)}
             </span>
           </div>
         </div>
