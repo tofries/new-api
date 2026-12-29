@@ -146,6 +146,12 @@ describe('Home redemption form empty input feedback', () => {
     expect(screen.getByRole('heading', { name: '联系与技术支持' })).toBeInTheDocument()
     expect(screen.getAllByText(OFFICIAL_QQ_GROUP).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText(OFFICIAL_SUPPORT_WECHAT)).toBeInTheDocument()
+    expect(
+      screen.getByAltText(`反基米官方 QQ 群 ${OFFICIAL_QQ_GROUP} 二维码`),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByAltText(`反基米客服微信 ${OFFICIAL_SUPPORT_WECHAT} 二维码`),
+    ).toBeInTheDocument()
 
     await user.click(
       screen.getByRole('button', {
