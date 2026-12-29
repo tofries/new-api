@@ -179,7 +179,7 @@ export function ReceiptShareRoute() {
           <div className="mp-row shrink-0">
             <Link
               to={'/download' as never}
-              className="mp-btn mp-sm mp-white hidden sm:inline-flex"
+              className="mp-btn mp-sm mp-white !hidden sm:!inline-flex"
             >
               <Download size={15} strokeWidth={2.6} />
               下载启动器
@@ -550,7 +550,7 @@ export function ReceiptShareRoute() {
                       className="mp-btn mp-ink-btn mp-wide !whitespace-normal !px-4 !py-3 text-center !text-[15px] leading-snug sm:!text-[17px]"
                     >
                       <Gift size={19} strokeWidth={2.6} />
-                      用邀请码免费注册 · 立领 300 积分
+                      免费注册 · 立领 300 积分
                       <ArrowRight size={18} strokeWidth={2.8} />
                     </a>
                   ) : (
