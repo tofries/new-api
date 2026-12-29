@@ -1,3 +1,5 @@
+import './init-locale'
+
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
@@ -47,6 +49,19 @@ i18n.addResourceBundle(
     Cost: '消耗积分',
     'Balance depleted': '积分已耗尽',
     'Low balance': '积分偏低',
+    'Download Launcher': '下载启动器',
+    'Contact Us': '联系我们',
+  },
+  true,
+  true,
+)
+
+i18n.addResourceBundle(
+  'en',
+  'translation',
+  {
+    'Download Launcher': 'Download Launcher',
+    'Contact Us': 'Contact Us',
   },
   true,
   true,

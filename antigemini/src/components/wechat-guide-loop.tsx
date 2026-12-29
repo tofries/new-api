@@ -7,7 +7,7 @@ const GUIDE_STEPS = [
   {
     num: '1',
     title: '微信扫一扫',
-    desc: '对准右侧二维码',
+    desc: '扫描服务号二维码',
     at: 0,
     pose: 1.45,
   },
@@ -281,11 +281,8 @@ export function WeChatGuideLoop({
               <path d={CAT_BODY} fill="#FF8A24" />
               <path d={CAT_FACE} fill="#1F1715" />
             </g>
-            <text x="88" y="42" fontSize="16" fontWeight="900" fill="#111">
+            <text x="88" y="53" fontSize="16" fontWeight="900" fill="#111">
               反基米服务号
-            </text>
-            <text x="88" y="64" fontSize="12" fontWeight="700" fill="#555">
-              新用户点关注 · 老用户直接进
             </text>
             {/* Follow / Enter CTA button */}
             <g transform="translate(116 112)">
@@ -361,8 +358,8 @@ export function WeChatGuideLoop({
                 <path d={CAT_BODY} fill="#FF8A24" />
                 <path d={CAT_FACE} fill="#1F1715" />
               </g>
-              <rect x="54" y="61" width="184" height="38" rx="12" fill="#FFD23F" stroke="#111" strokeWidth="3.5" />
-              <text x="68" y="85" fontSize="13.5" fontWeight="900" fill="#111">
+              <rect x="54" y="61" width="196" height="38" rx="12" fill="#FFD23F" stroke="#111" strokeWidth="3.5" />
+              <text x="66" y="85" fontSize="13.5" fontWeight="900" fill="#111">
                 ✓ 已确认！网页自动{actionWord}
               </text>
             </g>

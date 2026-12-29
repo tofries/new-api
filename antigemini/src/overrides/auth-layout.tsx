@@ -86,15 +86,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
               {authCapabilities.join(' · ')}
             </p>
           )}
-          <p
-            className={`text-muted-foreground ${authCapabilities.length > 0 ? 'mt-2' : 'mt-4'} text-center text-xs font-medium tracking-wide`}
+          <div
+            className={`text-muted-foreground ${authCapabilities.length > 0 ? 'mt-2' : 'mt-4'} space-y-1 text-center text-xs font-medium tracking-wide`}
           >
-            {emailVerificationEnabled
-              ? '微信注册即送 300 积分 · 邮箱注册不含赠分 · 老号越用越省 · 官方 API 1:1 透明扣费'
-              : '新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费'}
+            <p>
+              {emailVerificationEnabled
+                ? '微信注册即送 300 积分 · 邮箱注册不含赠分 · 官方 API 1:1 透明扣费'
+                : '新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费'}
+            </p>
             {altNode && (
-              <>
-                {' · '}
+              <p>
                 <a
                   href={altNode.href}
                   rel="noopener noreferrer"
@@ -102,9 +103,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                 >
                   打不开/慢？{altNode.shortLabel}
                 </a>
-              </>
+              </p>
             )}
-          </p>
+          </div>
         </div>
       </main>
     </div>

@@ -50,6 +50,7 @@ export default {
   resolve: {
     alias: {
       '@': path.resolve(WEB_DIR, 'src'),
+      gsap: path.resolve(__dirname, 'node_modules/gsap'),
       react: path.resolve(WEB_DIR, 'node_modules/react'),
       'react-dom': path.resolve(WEB_DIR, 'node_modules/react-dom'),
     },

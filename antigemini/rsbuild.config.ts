@@ -107,6 +107,10 @@ const MODULE_OVERRIDES = new Map<string, string>([
     path.resolve(__dirname, 'src/overrides/handle-server-error.ts'),
   ],
   [
+    path.resolve(WEB_DIR, 'src/components/ui/sonner.tsx'),
+    path.resolve(__dirname, 'src/overrides/sonner.tsx'),
+  ],
+  [
     path.resolve(
       WEB_DIR,
       'src/features/playground/components/message/message-error.tsx',

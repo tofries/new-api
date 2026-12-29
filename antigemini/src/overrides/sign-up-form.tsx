@@ -382,7 +382,7 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
             <div className='space-y-0.5 text-xs leading-relaxed'>
               <p className='font-black'>微信扫码注册即送 300 积分体验算力</p>
               <p className='font-semibold opacity-85'>
-                扫码进入服务号发送 5 位数字即可完成注册并登录，30 天免重登
+                扫码发 5 位数字即可注册登录，30 天免重登
               </p>
             </div>
           </div>
@@ -574,15 +574,19 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
               value='wechat'
               className='ag-auth-tabs-trigger gap-1.5 font-semibold'
             >
-              <IconWeChat className='h-4 w-4' />
-              微信注册（送积分）
+              <IconWeChat className='h-4 w-4 shrink-0' />
+              <span className='whitespace-nowrap'>
+                微信注册
+                <span className='hidden min-[430px]:inline'>（送积分）</span>
+                <span className='min-[430px]:hidden'>(送分)</span>
+              </span>
             </TabsTrigger>
             <TabsTrigger
               value='email'
               className='ag-auth-tabs-trigger gap-1.5 font-semibold'
             >
-              <Mail className='h-4 w-4' />
-              邮箱注册
+              <Mail className='h-4 w-4 shrink-0' />
+              <span className='whitespace-nowrap'>邮箱注册</span>
             </TabsTrigger>
           </TabsList>
 

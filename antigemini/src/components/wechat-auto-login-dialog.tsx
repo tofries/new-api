@@ -274,6 +274,7 @@ export function WeChatAutoLoginDialog({
       headerClassName="text-left"
       contentHeight="auto"
       bodyClassName="space-y-4"
+      initialFocus={false}
     >
       <div className="ag-wx-grid">
         {/* Left: Memphis animated 3-step guide (inspired by /download) */}

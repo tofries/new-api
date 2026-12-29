@@ -78,7 +78,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinDay7Chest: 0,
     checkinWeeklyMax: 70,
     channelPerk: '标准共享算力池',
-    exclusivePerk: '新用户注册即领 300 积分（一杯奶茶算力）',
+    exclusivePerk: '微信注册即领 300 积分（一杯奶茶算力）',
     perkSummary: '标准共享池 · 透明计费',
     unlocksCheckinChest: false,
     tone: 'neutral',

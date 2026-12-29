@@ -147,45 +147,45 @@ export function ContactPageRoute() {
                 日常使用交流与问题反馈主渠道。遇到启动器安装报错、Codex
                 连接超时、模型异常或节点波动，优先在群里反馈，处理最快。
               </p>
+            </div>
 
-              <div className="mt-5 flex flex-col items-center gap-4 rounded-xl border-2 border-[#111] bg-[#fdf6ec] p-4 sm:flex-row sm:items-center">
-                <div className="flex shrink-0 flex-col items-center gap-1.5">
-                  <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-[#212121] p-1.5 shadow-[3px_3px_0_#111]">
-                    <img
-                      src={qqGroupQrUrl}
-                      alt={`反基米官方 QQ 群 ${OFFICIAL_QQ_GROUP} 二维码`}
-                      className="size-36 rounded-lg object-contain"
-                      loading="eager"
-                    />
-                  </div>
-                  <span className="text-[11px] font-semibold text-neutral-600">
-                    手机 QQ 扫码入群
-                  </span>
+            <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-[#111] bg-[#fdf6ec] p-4 sm:flex-row sm:items-center">
+              <div className="flex shrink-0 flex-col items-center gap-1.5">
+                <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-[#212121] p-1.5 shadow-[3px_3px_0_#111]">
+                  <img
+                    src={qqGroupQrUrl}
+                    alt={`反基米官方 QQ 群 ${OFFICIAL_QQ_GROUP} 二维码`}
+                    className="size-36 rounded-lg object-contain"
+                    loading="eager"
+                  />
                 </div>
+                <span className="text-[11px] font-semibold text-neutral-600">
+                  手机 QQ 扫码入群
+                </span>
+              </div>
 
-                <div className="flex flex-1 flex-col items-center gap-3 sm:items-start">
-                  <div className="text-center sm:text-left">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      QQ 群号
-                    </div>
-                    <div className="mt-0.5 select-all font-mono text-2xl font-black tracking-wider text-[#111]">
-                      {OFFICIAL_QQ_GROUP}
-                    </div>
+              <div className="flex flex-1 flex-col items-center gap-3 sm:items-start">
+                <div className="text-center sm:text-left">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                    QQ 群号
                   </div>
-                  <button
-                    type="button"
-                    className="mp-btn mp-sm mp-yellow"
-                    onClick={() => void copyQq(OFFICIAL_QQ_GROUP)}
-                    aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
-                  >
-                    {qqCopied ? (
-                      <Check size={15} strokeWidth={2.8} aria-hidden="true" />
-                    ) : (
-                      <Copy size={15} strokeWidth={2.5} aria-hidden="true" />
-                    )}
-                    <span>{qqCopied ? '已复制群号' : '复制群号'}</span>
-                  </button>
+                  <div className="mt-0.5 select-all font-mono text-2xl font-black tracking-wider text-[#111]">
+                    {OFFICIAL_QQ_GROUP}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  className="mp-btn mp-sm mp-yellow"
+                  onClick={() => void copyQq(OFFICIAL_QQ_GROUP)}
+                  aria-label={`复制官方 QQ 群号 ${OFFICIAL_QQ_GROUP}`}
+                >
+                  {qqCopied ? (
+                    <Check size={15} strokeWidth={2.8} aria-hidden="true" />
+                  ) : (
+                    <Copy size={15} strokeWidth={2.5} aria-hidden="true" />
+                  )}
+                  <span>{qqCopied ? '已复制群号' : '复制群号'}</span>
+                </button>
               </div>
             </div>
           </article>
@@ -206,45 +206,45 @@ export function ContactPageRoute() {
               <p className="mt-4 text-sm leading-relaxed text-neutral-700">
                 遇到订单、兑换码与账号额度相关的私密问题，可添加官方微信一对一处理。
               </p>
+            </div>
 
-              <div className="mt-5 flex flex-col items-center gap-4 rounded-xl border-2 border-[#111] bg-[#fdf6ec] p-4 sm:flex-row sm:items-center">
-                <div className="flex shrink-0 flex-col items-center gap-1.5">
-                  <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-white p-1.5 shadow-[3px_3px_0_#111]">
-                    <img
-                      src={wechatSupportQrUrl}
-                      alt={`反基米客服微信 ${OFFICIAL_SUPPORT_WECHAT} 二维码`}
-                      className="size-36 rounded-lg object-contain"
-                      loading="eager"
-                    />
-                  </div>
-                  <span className="text-[11px] font-semibold text-neutral-600">
-                    手机微信扫码添加
-                  </span>
+            <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-[#111] bg-[#fdf6ec] p-4 sm:flex-row sm:items-center">
+              <div className="flex shrink-0 flex-col items-center gap-1.5">
+                <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-white p-1.5 shadow-[3px_3px_0_#111]">
+                  <img
+                    src={wechatSupportQrUrl}
+                    alt={`反基米客服微信 ${OFFICIAL_SUPPORT_WECHAT} 二维码`}
+                    className="size-36 rounded-lg object-contain"
+                    loading="eager"
+                  />
                 </div>
+                <span className="text-[11px] font-semibold text-neutral-600">
+                  手机微信扫码添加
+                </span>
+              </div>
 
-                <div className="flex flex-1 flex-col items-center gap-3 sm:items-start">
-                  <div className="text-center sm:text-left">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                      客服微信号
-                    </div>
-                    <div className="mt-0.5 select-all font-mono text-2xl font-black tracking-wide text-[#111]">
-                      {OFFICIAL_SUPPORT_WECHAT}
-                    </div>
+              <div className="flex flex-1 flex-col items-center gap-3 sm:items-start">
+                <div className="text-center sm:text-left">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                    客服微信号
                   </div>
-                  <button
-                    type="button"
-                    className="mp-btn mp-sm mp-white"
-                    onClick={() => void copyWechat(OFFICIAL_SUPPORT_WECHAT)}
-                    aria-label={`复制客服微信号 ${OFFICIAL_SUPPORT_WECHAT}`}
-                  >
-                    {wechatCopied ? (
-                      <Check size={15} strokeWidth={2.8} aria-hidden="true" />
-                    ) : (
-                      <Copy size={15} strokeWidth={2.5} aria-hidden="true" />
-                    )}
-                    <span>{wechatCopied ? '已复制微信' : '复制微信号'}</span>
-                  </button>
+                  <div className="mt-0.5 select-all font-mono text-2xl font-black tracking-wide text-[#111]">
+                    {OFFICIAL_SUPPORT_WECHAT}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  className="mp-btn mp-sm mp-white"
+                  onClick={() => void copyWechat(OFFICIAL_SUPPORT_WECHAT)}
+                  aria-label={`复制客服微信号 ${OFFICIAL_SUPPORT_WECHAT}`}
+                >
+                  {wechatCopied ? (
+                    <Check size={15} strokeWidth={2.8} aria-hidden="true" />
+                  ) : (
+                    <Copy size={15} strokeWidth={2.5} aria-hidden="true" />
+                  )}
+                  <span>{wechatCopied ? '已复制微信' : '复制微信号'}</span>
+                </button>
               </div>
             </div>
           </article>

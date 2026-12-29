@@ -42,6 +42,12 @@ export function markServerErrorHandled(error: unknown): void {
   for (const source of getServerErrorSources(error)) reportedErrors.add(source)
 }
 
+function clampToastText(raw: string, maxLen: number): string {
+  const normalized = raw.replace(/\s+/g, ' ').trim()
+  if (normalized.length <= maxLen) return normalized
+  return `${normalized.slice(0, maxLen - 1).trimEnd()}…`
+}
+
 export function handleServerError(
   error: unknown,
   fallbackMessage?: string,
@@ -52,13 +58,17 @@ export function handleServerError(
   const reported = sources.some((source) => reportedErrors.has(source))
   markServerErrorHandled(error)
   if (reported) return
-  const message =
+  const rawMessage =
     presentation?.title || getServerErrorMessage(error, fallbackMessage)
-  const description =
+  const message = clampToastText(rawMessage, 140)
+  const rawDescription =
     presentation?.description ??
-    (isConnectionOrServerFailure(error, message)
+    (isConnectionOrServerFailure(error, rawMessage)
       ? SUPPORT_FEEDBACK_HINT
       : undefined)
+  const description = rawDescription
+    ? clampToastText(rawDescription, 180)
+    : undefined
   if (description) {
     toast.error(message, { description })
   } else {

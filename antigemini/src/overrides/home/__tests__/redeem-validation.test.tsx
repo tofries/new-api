@@ -22,6 +22,7 @@ import {
   OFFICIAL_SUPPORT_WECHAT,
 } from '../../../memphis/assets'
 import { fetchGrowthMembership } from '../../../memphis/membership'
+import { WeChatGuideLoop } from '../../../components/wechat-guide-loop'
 import { AuthLayout } from '../../auth-layout'
 import { ContactPageRoute } from '../../contact'
 import { GeneralError } from '../../errors/general-error'
@@ -197,6 +198,22 @@ describe('Home redemption form empty input feedback', () => {
       response: { status: 400, data: { message: '兑换码无效' } },
     })
     expect(toastErrSpy).toHaveBeenLastCalledWith('兑换码无效')
+
+    // Excessively long backend error strings are clamped so top toasts never overflow
+    const longMsg = '服务器返回超长错误信息：' + '详细排查信息'.repeat(40)
+    handleServerError({
+      isAxiosError: true,
+      response: { status: 400, data: { message: longMsg } },
+    })
+    const lastCallMsg = toastErrSpy.mock.calls.at(-1)?.[0] as string
+    expect(lastCallMsg.length).toBeLessThanOrEqual(140)
+    expect(lastCallMsg.endsWith('…')).toBe(true)
+  })
+
+  it('omits overflowing Act 2 subtitle in WeChatGuideLoop SVG', () => {
+    render(<WeChatGuideLoop code='58294' still={true} />)
+    expect(screen.getByText('反基米服务号')).toBeInTheDocument()
+    expect(screen.queryByText(/新用户点关注/)).toBeNull()
   })
 })
 

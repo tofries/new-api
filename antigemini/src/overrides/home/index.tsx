@@ -509,7 +509,7 @@ export function Home() {
     }
     void done
       .then(() => {
-        toast.success(`已复制专属邀请链接：${link}`)
+        toast.success('已复制专属邀请链接，快发给好友吧')
       })
       .catch(() => {
         toast.info(`请手动复制：${link}`)
