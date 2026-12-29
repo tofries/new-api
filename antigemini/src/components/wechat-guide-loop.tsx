@@ -250,23 +250,25 @@ export function WeChatGuideLoop({
           />
 
           {/* Cute Memphis Phone scanning */}
-          <g className="wx-phone-scan" transform="translate(250 64)">
-            <rect x="7" y="7" width="128" height="138" rx="20" fill="#111" />
-            <rect x="0" y="0" width="128" height="138" rx="20" fill="#FFD23F" stroke="#111" strokeWidth="4.5" />
-            <rect x="12" y="16" width="104" height="102" rx="10" fill="#1F1715" stroke="#111" strokeWidth="3.5" />
-            {/* Viewfinder corners inside phone */}
-            <path
-              d="M36 46V34h12M80 34h12v12M92 78v12H80M48 90H36V78"
-              fill="none"
-              stroke="#22C3B5"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <line x1="36" y1="62" x2="92" y2="62" stroke="#FF7EB6" strokeWidth="4" strokeLinecap="round" />
-            <text x="64" y="109" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FDF6EC">
-              微信扫一扫
-            </text>
+          <g transform="translate(250 64)">
+            <g className="wx-phone-scan">
+              <rect x="7" y="7" width="128" height="138" rx="20" fill="#111" />
+              <rect x="0" y="0" width="128" height="138" rx="20" fill="#FFD23F" stroke="#111" strokeWidth="4.5" />
+              <rect x="12" y="16" width="104" height="102" rx="10" fill="#1F1715" stroke="#111" strokeWidth="3.5" />
+              {/* Viewfinder corners inside phone */}
+              <path
+                d="M36 46V34h12M80 34h12v12M92 78v12H80M48 90H36V78"
+                fill="none"
+                stroke="#22C3B5"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <line x1="36" y1="62" x2="92" y2="62" stroke="#FF7EB6" strokeWidth="4" strokeLinecap="round" />
+              <text x="64" y="109" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FDF6EC">
+                微信扫一扫
+              </text>
+            </g>
           </g>
         </g>
 
@@ -383,16 +385,18 @@ export function WeChatGuideLoop({
             </text>
 
             {/* Success checkmark badge */}
-            <g className="wx-ok-badge" transform="translate(268 18)">
-              <circle cx="0" cy="0" r="22" fill="#22C3B5" stroke="#111" strokeWidth="4" />
-              <path
-                d="M-9 0l6 7 13-14"
-                fill="none"
-                stroke="#111"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <g transform="translate(268 18)">
+              <g className="wx-ok-badge">
+                <circle cx="0" cy="0" r="22" fill="#22C3B5" stroke="#111" strokeWidth="4" />
+                <path
+                  d="M-9 0l6 7 13-14"
+                  fill="none"
+                  stroke="#111"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
             </g>
           </g>
         </g>
