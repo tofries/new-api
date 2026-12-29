@@ -26,6 +26,7 @@ import { AuthLayout } from '../../auth-layout'
 import { ContactPageRoute } from '../../contact'
 import { GeneralError } from '../../errors/general-error'
 import { handleServerError } from '../../handle-server-error'
+import { SignUpForm } from '../../sign-up-form'
 import { Home } from '../index'
 
 const navigateMock = vi.fn()
@@ -295,5 +296,104 @@ describe('AuthLayout WeChat login/registration hints and ?aff= persistence', () 
     expect(getAffiliateCode()).toBe('INVITE77')
     expect(screen.queryByRole('link', { name: /ai2/ })).toBeNull()
     window.history.replaceState({}, '', '/')
+  })
+
+  it('shows WeChat-only registration copy in AuthLayout when password_register_enabled is false', () => {
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        wechat_login: true,
+        password_register_enabled: false,
+      },
+      loading: false,
+      error: null,
+    } as never)
+
+    render(
+      <AuthLayout>
+        <div>auth-form</div>
+      </AuthLayout>,
+    )
+
+    expect(screen.getByText(/老用户支持账号密码登录/)).toBeInTheDocument()
+    expect(screen.getByText(/新用户仅支持微信扫码一键注册/)).toBeInTheDocument()
+  })
+})
+
+describe('SignUpForm WeChat-only registration override', () => {
+  it('hides username/password form when password_register_enabled is false, keeps WeChat registration and sign-in link, and persists ?aff=', async () => {
+    window.history.replaceState({}, '', '/sign-up?aff=WXONLY99')
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        register_enabled: true,
+        password_register_enabled: false,
+        password_login_enabled: true,
+        wechat_login: true,
+        wechat_qrcode: 'https://test.antigemini.com/media/wechat-qr.jpg',
+      },
+      loading: false,
+      error: null,
+    } as never)
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: {
+          ticket: 'a'.repeat(48),
+          code: '58294',
+          purpose: 'login',
+          expiresAt: new Date(Date.now() + 300_000).toISOString(),
+          expiresInSeconds: 300,
+        },
+      }),
+    } as never)
+
+    const user = userEvent.setup()
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <SignUpForm />
+      </QueryClientProvider>,
+    )
+
+    // Username/password registration controls must not be rendered
+    expect(screen.queryByLabelText(/Username/i)).toBeNull()
+    expect(screen.queryByLabelText(/Password/i)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Create account/i })).toBeNull()
+    expect(getAffiliateCode()).toBe('WXONLY99')
+
+    // Existing-user sign-in link and WeChat registration CTA must be present
+    expect(screen.getByRole('link', { name: /立即前往登录/ })).toHaveAttribute('href', '/sign-in')
+    const wxBtn = screen.getByRole('button', { name: /微信扫码一键注册/ })
+    await user.click(wxBtn)
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/ag/wechat-login/session',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('delegates to upstream username/password registration form when password_register_enabled is true', () => {
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        register_enabled: true,
+        password_register_enabled: true,
+        password_login_enabled: true,
+        wechat_login: true,
+      },
+      loading: false,
+      error: null,
+    } as never)
+
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <SignUpForm />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByPlaceholderText(/Enter your username/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument()
   })
 })

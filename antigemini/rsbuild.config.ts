@@ -50,6 +50,13 @@ const MODULE_OVERRIDES = new Map<string, string>([
   [
     path.resolve(
       WEB_DIR,
+      'src/features/auth/sign-up/components/sign-up-form.tsx',
+    ),
+    path.resolve(__dirname, 'src/overrides/sign-up-form.tsx'),
+  ],
+  [
+    path.resolve(
+      WEB_DIR,
       'src/features/security/components/dialogs/wechat-bind-dialog.tsx',
     ),
     path.resolve(__dirname, 'src/overrides/wechat-bind-dialog.tsx'),

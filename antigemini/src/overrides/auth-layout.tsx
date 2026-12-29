@@ -21,6 +21,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { status } = useStatus()
   const altNode = getAlternateNodeInfo()
   const wechatLoginEnabled = Boolean(status?.wechat_login)
+  const passwordRegisterEnabled =
+    (status?.password_register_enabled ??
+      status?.data?.password_register_enabled ??
+      true) !== false
 
   useEffect(() => {
     setStill(
@@ -37,10 +41,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
     if (e.clientX || e.clientY) burst(e.clientX, e.clientY, {})
   }
 
-  const authCapabilities = [
-    '支持账号密码登录',
-    wechatLoginEnabled ? '可选微信扫码登录 / 一键注册（一微信号一号防刷分）' : null,
-  ].filter(Boolean)
+  const authCapabilities =
+    !passwordRegisterEnabled && wechatLoginEnabled
+      ? [
+          '老用户支持账号密码登录',
+          '新用户仅支持微信扫码一键注册（一微信号一号防刷分）',
+        ]
+      : [
+          '支持账号密码登录',
+          wechatLoginEnabled ? '可选微信扫码登录 / 一键注册（一微信号一号防刷分）' : null,
+        ].filter(Boolean)
 
   return (
     <div
