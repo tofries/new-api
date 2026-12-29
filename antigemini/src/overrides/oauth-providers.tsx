@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -15,6 +15,8 @@ import { createServerError } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
 import { WeChatAutoLoginDialog } from '../components/wechat-auto-login-dialog'
+
+export const SuppressWeChatOAuthContext = createContext(false)
 
 type OAuthProvidersProps = {
   status: SystemStatus | null
@@ -37,6 +39,7 @@ type OAuthProvidersProps = {
 export function OAuthProviders(props: OAuthProvidersProps) {
   const { t } = useTranslation()
   const { handleLoginResult } = useAuthRedirect()
+  const suppressWeChatOAuth = useContext(SuppressWeChatOAuthContext)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [completing, setCompleting] = useState(false)
 
@@ -101,6 +104,10 @@ export function OAuthProviders(props: OAuthProvidersProps) {
     } finally {
       setCompleting(false)
     }
+  }
+
+  if (suppressWeChatOAuth) {
+    return null
   }
 
   return (

@@ -28,6 +28,7 @@ import { GeneralError } from '../../errors/general-error'
 import { handleServerError } from '../../handle-server-error'
 import { OAuthProviders } from '../../oauth-providers'
 import { SignUpForm } from '../../sign-up-form'
+import { UserAuthForm } from '../../user-auth-form'
 import { Home } from '../index'
 
 const navigateMock = vi.fn()
@@ -441,5 +442,46 @@ describe('SignUpForm WeChat-only registration override', () => {
 
     expect(screen.getByPlaceholderText(/Enter your username/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument()
+  })
+
+  it('shows tabbed WeChat login guide by default on /sign-in and switches cleanly to beta password login tab', async () => {
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        register_enabled: true,
+        password_register_enabled: false,
+        password_login_enabled: true,
+        wechat_login: true,
+        wechat_qrcode: 'https://test.antigemini.com/media/wechat-qr.jpg',
+      },
+      loading: false,
+      error: null,
+    } as never)
+
+    const user = userEvent.setup()
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <UserAuthForm />
+      </QueryClientProvider>,
+    )
+
+    // Default tab is WeChat login with clear 3-step guide for WeChat-registered users
+    expect(
+      screen.getByText(/微信扫码注册过的用户直接点此登录（无需密码）/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/打开「反基米」微信服务号发送该数字（已关注无需重复扫码）/),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /微信一键登录/ })).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText(/Enter your username or email/i)).toBeNull()
+
+    // Clicking the beta password login tab reveals the genuine upstream username/password form
+    const passwordTab = screen.getByRole('tab', { name: /内测账号密码登录/ })
+    await user.click(passwordTab)
+    expect(
+      await screen.findByPlaceholderText(/Enter your username or email/i),
+    ).toBeInTheDocument()
+    expect(screen.getByPlaceholderText(/Enter password/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Sign in/i })).toBeInTheDocument()
   })
 })
