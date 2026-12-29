@@ -1,0 +1,346 @@
+/*
+ * The sign-in pages (/sign-in, /sign-up, /otp, /reset, /launcher-auth):
+ * a poster stage with the cat, and beside it the card. overrides/auth-layout.tsx
+ */
+
+/* Noto Sans SC 900 (SIL OFL 1.1), cut to the titles below: scripts/subset-auth-font.mjs */
+@font-face {
+  font-family: 'AG Auth';
+  src: url('../../public/fonts/ag-auth-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+.ag-auth-shell {
+  /* memphis.css draws the cat and the confetti with these. */
+  --ink: #111111;
+  --orange: #ff8a24;
+  --lx: 0px;
+  --ly: 0px;
+  --title: 'AG Auth', 'AG Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --stage: #ff7eb6;
+  --line: var(--border);
+  --shade: var(--ag-shadow-color);
+  --px: 0;
+  --py: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 44fr 56fr;
+  min-height: 100svh;
+  overflow-x: clip;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+.dark .ag-auth-shell {
+  --stage: #8f2f62;
+}
+
+/* ---- stage ---- */
+.ag-stage {
+  --ledge: 64px;
+  --cat: min(74%, 430px, 52svh);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--stage);
+  border-right: 3px solid #111;
+  color: #111;
+}
+.ag-stage[data-guide] {
+  --cat: min(56%, 290px, 34svh);
+}
+.ag-shape {
+  position: absolute;
+  overflow: visible;
+  translate: calc(var(--px) * var(--d)) calc(var(--py) * var(--d));
+  transition: translate 0.25s ease-out;
+}
+.ag-shape-disc { width: clamp(190px, 22vw, 330px); right: -5vw; top: -4vw; }
+.ag-shape-tri { width: clamp(100px, 10vw, 150px); left: -2.4vw; bottom: 27%; animation: ag-spin 26s linear infinite; }
+.ag-shape-zigzag { width: clamp(80px, 8vw, 120px); right: 7%; top: 47%; animation: ag-bob 4s ease-in-out infinite alternate; }
+.ag-shape-dots { width: 84px; right: 38%; top: 41%; }
+@keyframes ag-spin { to { rotate: 360deg; } }
+@keyframes ag-bob { to { transform: translateY(-12px) rotate(7deg); } }
+
+.ag-stage-logo {
+  position: absolute;
+  left: clamp(18px, 2.6vw, 40px);
+  top: clamp(16px, 2.4vw, 32px);
+  z-index: 4;
+  width: 128px;
+  padding: 7px 11px;
+  border: 2.5px solid #111;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 3px 3px 0 #111;
+  transition: transform 0.14s ease;
+}
+.ag-stage-logo:hover { transform: translate(-2px, -2px); }
+
+.ag-stage-say {
+  position: absolute;
+  left: clamp(18px, 2.6vw, 40px);
+  top: clamp(88px, 13svh, 136px);
+  z-index: 3;
+  margin: 0;
+  font: 900 clamp(38px, min(6vw, 11svh), 88px) / 1.14 var(--title);
+}
+.ag-stage-say span { display: block; width: max-content; }
+.dark .ag-stage-say span:first-child { color: #fff; }
+.ag-stage-say span + span {
+  margin-top: 6px;
+  padding: 0 0.22em 0.06em;
+  border: 3px solid #111;
+  border-radius: 16px;
+  background: #ffd23f;
+  box-shadow: 6px 6px 0 #111;
+  rotate: -2.5deg;
+}
+.ag-stage[data-guide] .ag-stage-say { display: none; }
+.ag-stage-say { animation: ag-slide 0.52s cubic-bezier(0.3, 1.5, 0.5, 1) 0.1s backwards; }
+@keyframes ag-slide { from { transform: translateX(-110%); } }
+
+.ag-stage-gift {
+  position: absolute;
+  right: 5%;
+  bottom: calc(var(--ledge) + 21svh);
+  z-index: 4;
+  width: clamp(104px, 10vw, 148px);
+  overflow: visible;
+  animation: ag-wobble 3s ease-in-out infinite;
+}
+.ag-stage-gift text { font-family: var(--title); font-weight: 900; }
+@keyframes ag-wobble { 0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(15deg) scale(1.05); } }
+
+.ag-stage-guide {
+  --card: #fff;
+  --foreground: #111;
+  --border: #111;
+  --ag-shadow-color: #111;
+  position: absolute;
+  inset: clamp(84px, 13svh, 128px) clamp(16px, 2.6vw, 40px) auto;
+  z-index: 3;
+  max-width: min(520px, 74svh);
+  margin-inline: auto;
+  padding: 14px;
+  border: 3px solid #111;
+  border-radius: 20px;
+  background: #fdf6ec;
+  box-shadow: 7px 7px 0 #111;
+  animation: ag-swing 0.52s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes ag-swing { from { transform: translateX(-120%) rotate(-8deg); } }
+@media (max-width: 1200px) {
+  .ag-stage-guide .ag-wx-step-btn small { display: none; }
+  .ag-stage-guide .ag-wx-step-btn { padding-inline: 7px; }
+  .ag-stage-guide .ag-wx-step-num { display: none; }
+}
+
+.ag-stage-ledge {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--ledge);
+  padding-right: clamp(14px, 2vw, 30px);
+  border-top: 3px solid #111;
+  background: #2d4bff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 48 of the drawing's 440 units hang below the ledge's edge. */
+.ag-stage-cat {
+  position: absolute;
+  left: 4%;
+  bottom: calc(var(--ledge) - 2px);
+  z-index: 2;
+  width: var(--cat);
+  overflow: visible;
+  translate: 0 10.9%;
+  transition: width 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ag-cat-rise { animation: ag-rise 0.56s cubic-bezier(0.3, 1.5, 0.5, 1) 0.4s backwards; }
+@keyframes ag-rise { from { transform: translateY(420px); } }
+.ag-paw { transition: transform 0.28s cubic-bezier(0.3, 1.7, 0.5, 1); }
+[data-paws='cover'] .ag-paw-0 { transform: translate(28px, -128px); }
+[data-paws='cover'] .ag-paw-1 { transform: translate(-26px, -128px); }
+[data-paws='peek'] .ag-paw-0 { transform: translate(28px, -72px); }
+[data-paws='peek'] .ag-paw-1 { transform: translate(-26px, -128px); }
+[data-paws='up'] .ag-paw { transform: translateY(-215px); }
+[data-paws='clap'] .ag-paw-0 { animation: ag-clap-0 0.3s infinite alternate; }
+[data-paws='clap'] .ag-paw-1 { animation: ag-clap-1 0.3s infinite alternate; }
+@keyframes ag-clap-0 { from { transform: translate(10px, -50px); } to { transform: translate(62px, -66px); } }
+@keyframes ag-clap-1 { from { transform: translate(-10px, -50px); } to { transform: translate(-62px, -66px); } }
+
+/* ---- card ---- */
+.ag-auth-main {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 84px clamp(20px, 4vw, 64px) 56px;
+}
+.ag-auth-home {
+  position: absolute;
+  right: clamp(18px, 2.6vw, 40px);
+  top: clamp(16px, 2.4vw, 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 2.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--shade);
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 0.14s ease;
+}
+.ag-auth-home:hover { transform: translate(-2px, -2px); }
+.ag-auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  padding: 34px 34px 30px;
+  border: 3px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 9px 9px 0 var(--shade);
+  animation: ag-land 0.64s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+@keyframes ag-land { from { transform: translateY(90vh) rotate(7deg); } }
+.dark .ag-auth-card { border-color: #ffd23f; box-shadow: 9px 9px 0 #06070b; }
+.ag-auth-card h2 { font: 900 29px / 1.25 var(--title); }
+.ag-auth-card h2 + p, .ag-auth-card h2 ~ p.ag-on-desktop, .ag-auth-card h2 ~ p.ag-on-phone {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.ag-auth-alt { margin-top: 26px; font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.ag-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 52px;
+  margin: 18px 0 12px;
+  border: 2.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--shade);
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.ag-btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shade); }
+.ag-btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shade); }
+.ag-btn:disabled { cursor: default; opacity: 0.65; }
+.ag-btn-go { height: 60px; border-color: #111; background: #ffd23f; color: #111; font-size: 17.5px; }
+.ag-btn-go:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -30%;
+  width: 16%;
+  background: rgb(255 255 255 / 0.55);
+  transform: skewX(-20deg);
+  animation: ag-sheen 3.2s infinite;
+}
+@keyframes ag-sheen { 0%, 55% { left: -30%; } 85%, 100% { left: 120%; } }
+.ag-auth-shell :is(.ag-btn, .ag-link, .ag-auth-home, .ag-stage-logo):focus-visible { outline: 3px solid #2d4bff; outline-offset: 2px; }
+.dark .ag-auth-shell :is(.ag-btn, .ag-link, .ag-auth-home, .ag-stage-logo):focus-visible { outline-color: #22c3b5; }
+
+.ag-link { padding: 6px; font-size: 13px; font-weight: 700; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ag-link:disabled { cursor: default; opacity: 0.7; text-decoration: none; }
+.ag-auth-back { position: absolute; right: 20px; top: 20px; z-index: 1; }
+.ag-auth-center { text-align: center; font-size: 13px; color: var(--muted-foreground); }
+.ag-auth-gift { display: inline-block; padding: 3px 12px; border: 2px solid #111; border-radius: 999px; background: #22c3b5; color: #111; font-size: 12.5px; font-weight: 800; }
+.ag-auth-or { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 12px; color: var(--muted-foreground); }
+.ag-auth-or::before, .ag-auth-or::after { content: ''; flex: 1; border-top: 2.5px dotted var(--line); }
+.ag-auth-or + .ag-btn { margin-top: 14px; }
+.ag-auth-error { margin-top: 14px; padding: 9px 13px; border: 2.5px solid #111; border-radius: 11px; background: #ff7eb6; color: #111; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+
+.ag-field { position: relative; margin-top: 14px; }
+.ag-field input {
+  width: 100%;
+  height: 50px;
+  padding: 0 92px 0 15px;
+  border: 2.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 16px;
+  outline: none;
+  transition: box-shadow 0.14s, border-color 0.14s;
+}
+.ag-field input::placeholder { color: var(--muted-foreground); }
+.ag-field input:focus { border-color: #2d4bff; box-shadow: 4px 4px 0 rgb(45 75 255 / 0.32); }
+.dark .ag-field input:focus { border-color: #22c3b5; box-shadow: 4px 4px 0 rgb(34 195 181 / 0.3); }
+.ag-field input[readonly] { background: var(--muted); }
+.ag-field input::-ms-reveal { display: none; }
+.ag-field .ag-link { position: absolute; right: 8px; top: 50%; translate: 0 -50%; }
+
+/* ---- WeChat ---- */
+.ag-on-phone { display: none; }
+.ag-auth-qr { width: 156px; height: 156px; margin: 16px auto; padding: 8px; object-fit: contain; border: 2.5px solid #111; border-radius: 16px; background: #fff; box-shadow: 4px 4px 0 #111; }
+.ag-auth-digits { display: flex; justify-content: center; gap: 9px; margin: 18px 0; user-select: text; }
+.ag-auth-digits span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 60px;
+  border: 2.5px solid #111;
+  border-radius: 13px;
+  background: #ffd23f;
+  color: #111;
+  box-shadow: 3px 3px 0 #111;
+  font: 900 30px/1 var(--title);
+  animation: ag-drop 0.44s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+.ag-auth-digits span:nth-child(even) { background: #ff7eb6; }
+.ag-auth-digits[data-stale] { opacity: 0.4; }
+@keyframes ag-drop { from { transform: translateY(-60px) rotate(-20deg) scale(0.5); opacity: 0; } }
+.ag-auth-status { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 8px; padding: 9px 12px; border: 2.5px solid var(--line); border-radius: 11px; font-size: 13px; font-weight: 700; }
+.ag-auth-status[data-phase='pending']::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #22c3b5; animation: ag-wx-pulse 1.6s infinite; }
+.ag-auth-status:is([data-phase='completing'], [data-phase='expired'], [data-phase='error']) { border-color: #111; color: #111; }
+.ag-auth-status[data-phase='completing'] { background: #22c3b5; }
+.ag-auth-status[data-phase='expired'] { background: #ffd23f; }
+.ag-auth-status[data-phase='error'] { background: #ff7eb6; }
+
+/* ---- narrow: the stage becomes a strip on top ---- */
+@media (max-width: 860px) {
+  .ag-auth-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ag-stage, .ag-stage[data-guide] { --ledge: 22px; --cat: 168px; position: relative; height: 178px; min-height: 0; border-right: 0; border-bottom: 3px solid #111; }
+  .ag-stage-logo { left: 16px; top: 12px; width: 92px; padding: 5px 8px; }
+  .ag-stage-say, .ag-stage[data-guide] .ag-stage-say { display: block; left: 16px; top: 62px; font-size: 28px; }
+  .ag-stage-say span + span { border-radius: 11px; box-shadow: 4px 4px 0 #111; }
+  .ag-stage-cat { left: auto; right: 10px; }
+  .ag-stage-ledge { font-size: 0; }
+  .ag-shape-disc { width: 190px; right: -40px; top: -50px; }
+  .ag-shape-tri { bottom: auto; top: -46px; left: 34%; }
+  .ag-shape-zigzag, .ag-shape-dots, .ag-stage-gift, .ag-stage-guide { display: none; }
+  .ag-auth-main { justify-content: flex-start; padding: 24px 24px 40px 16px; }
+  .ag-auth-home { position: static; order: 1; margin-top: 26px; }
+  .ag-auth-alt { order: 2; }
+  .ag-auth-card { padding: 24px 20px 22px; }
+}
+/* Touch screens this small are the phone WeChat itself is on. */
+@media (max-width: 860px) and (pointer: coarse) {
+  .ag-on-phone { display: block; }
+  div.ag-on-phone { margin-bottom: 14px; }
+  h2 > .ag-on-phone { display: inline; }
+  .ag-on-desktop { display: none; }
+}

@@ -15,13 +15,15 @@ interface CatProps {
   cycle?: boolean
   tail?: boolean
   paws?: boolean
+  /** 只看正前方，不跟鼠标（爪子要捂准眼睛时用） */
+  ahead?: boolean
 }
 
 /**
  * 反基米的猫。轮廓沿用品牌猫标（坐标系同 mark-color.svg，约 44..486 × 69..446），
  * 平时就是 logo 上的 >_ 脸：脸会转向鼠标，会眨眼、犯困，点一下换一个颜文字
  */
-export function Cat({ still, mood, cycle = false, tail = false, paws = true }: CatProps) {
+export function Cat({ still, mood, cycle = false, tail = false, paws = true, ahead = false }: CatProps) {
   const anchor = useRef<SVGCircleElement>(null)
   const head = useRef<SVGGElement>(null)
   const face = useRef<SVGGElement>(null)
@@ -45,8 +47,8 @@ export function Cat({ still, mood, cycle = false, tail = false, paws = true }: C
     const idle = performance.now() - pointer.lastMove
     const following = pointer.active && idle < 6000
     // 没有鼠标（或手机）时自己东张西望
-    const tx = following ? clamp((pointer.x - box.x) / 380) : Math.sin(t * 0.7) * 0.7
-    const ty = following ? clamp((pointer.y - box.y) / 300) : Math.sin(t * 0.43 + 1) * 0.35
+    const tx = ahead ? 0 : following ? clamp((pointer.x - box.x) / 380) : Math.sin(t * 0.7) * 0.7
+    const ty = ahead ? 0 : following ? clamp((pointer.y - box.y) / 300) : Math.sin(t * 0.43 + 1) * 0.35
     l.x += (tx - l.x) * 0.13 * k
     l.y += (ty - l.y) * 0.13 * k
 

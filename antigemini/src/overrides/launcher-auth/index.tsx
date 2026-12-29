@@ -282,7 +282,7 @@ export function LauncherAuthPageRoute() {
       : null
 
   return (
-    <AuthLayout>
+    <AuthLayout say={['登录一次', '马上开写']}>
       <div className='w-full space-y-6'>
         <div className='space-y-2 text-center sm:text-left'>
           <div className='inline-flex items-center gap-1.5 rounded-full border bg-muted/60 px-3 py-1 text-xs font-semibold'>
@@ -406,7 +406,7 @@ export function LauncherAuthPageRoute() {
               <AlertTitle>授权链接已过期</AlertTitle>
               <AlertDescription>
                 {errorMessage ||
-                  '为了保障账号安全，启动器连接链接仅 5 分钟内有效。请回到反基米启动器重新点击「一键连接官网账号」。'}
+                  '为了保障账号安全，启动器连接链接仅 5 分钟内有效。请回到反基米启动器，再点一次官网登录。'}
               </AlertDescription>
             </Alert>
 
@@ -430,7 +430,7 @@ export function LauncherAuthPageRoute() {
               </AlertTitle>
               <AlertDescription>
                 {errorMessage ||
-                  '请从反基米启动器内点击「一键连接官网账号」重新打开此页面。'}
+                  '请回到反基米启动器，点官网登录重新打开此页面。'}
               </AlertDescription>
             </Alert>
 

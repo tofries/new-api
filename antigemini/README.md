@@ -8,14 +8,15 @@
 antigemini/
 ├── rsbuild.config.ts      # 复用 ../web/ 依赖与构建栈，通过 Rspack afterResolve 钩子精准覆写极少数模块
 ├── index.html             # 反基米标题、SVG Favicon、默认明亮孟菲斯纸色主题初始化
-├── public/                # 品牌图标与 AG Display 900 字体子集
+├── public/                # 品牌图标与字体子集（登录页字体由 scripts/subset-auth-font.mjs 生成，改标题后要重跑）
 └── src/
     ├── main.tsx           # 自定义入口：加载孟菲斯控制台主题 CSS + 挂载 /download 与 /invite 路由 + 启动 New-API
     ├── styles/
     │   └── memphis-newapi.css  # 覆盖 New-API 全局 CSS 变量与 shadcn data-slot 原语（含深色 Neo-Memphis）
     ├── overrides/
     │   ├── home/index.tsx          # 替换 @/features/home（互动孟菲斯首页，直连 New-API 原生 Auth/Checkin/Wallet）
-    │   ├── auth-layout.tsx         # 替换 @/features/auth/auth-layout（孟菲斯登录/注册/2FA 布局与探头小猫）
+    │   ├── auth/                   # 替换 /sign-in 与 /sign-up：登录注册合一（微信优先，邮箱其次）
+    │   ├── auth-layout.tsx         # 替换 @/features/auth/auth-layout（登录、2FA、找回密码、启动器授权共用的舞台 + 卡片）
     │   ├── use-top-nav-links.ts    # 替换顶栏导航 Hook（普通用户保留主页/模型广场/下载启动器，管理员保留全量）
     │   ├── use-sidebar-data.ts     # 替换左侧导航 Hook（普通用户单栏 5 项：概览/API密钥/使用明细/钱包与充值/邀请，管理员原样）
     │   ├── overview/index.tsx      # 替换概览页（普通用户首屏融合个人名片 + 每日签到 + 用量概览，管理员保留原样）

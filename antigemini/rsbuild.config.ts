@@ -48,18 +48,12 @@ const MODULE_OVERRIDES = new Map<string, string>([
     path.resolve(__dirname, 'src/overrides/oauth-providers.tsx'),
   ],
   [
-    path.resolve(
-      WEB_DIR,
-      'src/features/auth/sign-up/components/sign-up-form.tsx',
-    ),
-    path.resolve(__dirname, 'src/overrides/sign-up-form.tsx'),
+    path.resolve(WEB_DIR, 'src/features/auth/sign-in/index.tsx'),
+    path.resolve(__dirname, 'src/overrides/auth/sign-in.tsx'),
   ],
   [
-    path.resolve(
-      WEB_DIR,
-      'src/features/auth/sign-in/components/user-auth-form.tsx',
-    ),
-    path.resolve(__dirname, 'src/overrides/user-auth-form.tsx'),
+    path.resolve(WEB_DIR, 'src/features/auth/sign-up/index.tsx'),
+    path.resolve(__dirname, 'src/overrides/auth/sign-up.tsx'),
   ],
   [
     path.resolve(

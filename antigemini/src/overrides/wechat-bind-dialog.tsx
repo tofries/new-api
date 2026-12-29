@@ -6,7 +6,7 @@ import { SecureVerificationDialog } from '@/features/auth/secure-verification'
 import { bindWeChat } from '@/features/profile/api'
 import { useAccountSecurity } from '@/features/security/hooks/use-account-security'
 
-import { WeChatAutoLoginDialog } from '../components/wechat-auto-login-dialog'
+import { WeChatBindCodeDialog } from '../components/wechat-bind-code-dialog'
 
 interface WeChatBindDialogProps {
   open: boolean
@@ -59,11 +59,10 @@ export function WeChatBindDialog(props: WeChatBindDialogProps) {
 
   return (
     <>
-      <WeChatAutoLoginDialog
+      <WeChatBindCodeDialog
         open={props.open && !security.showVerification}
         onOpenChange={handleOpenChange}
         qrCodeUrl={props.qrCodeUrl}
-        purpose="bind"
         onApproved={handleApproved}
       />
       {security.showVerification && (
