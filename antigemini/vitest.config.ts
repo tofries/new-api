@@ -50,6 +50,8 @@ export default {
   resolve: {
     alias: {
       '@': path.resolve(WEB_DIR, 'src'),
+      react: path.resolve(WEB_DIR, 'node_modules/react'),
+      'react-dom': path.resolve(WEB_DIR, 'node_modules/react-dom'),
     },
   },
   test: {

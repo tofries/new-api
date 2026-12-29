@@ -485,4 +485,74 @@ describe('SignUpForm WeChat-only registration override', () => {
     expect(screen.getByPlaceholderText(/Enter password/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Sign in/i })).toBeInTheDocument()
   })
+
+  it('shows WeChat (300pt gift) and Email-only (no username field, no gift) tabs on /sign-up when email_verification is enabled', async () => {
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        register_enabled: true,
+        password_register_enabled: true,
+        password_login_enabled: true,
+        email_verification: true,
+        wechat_login: true,
+        wechat_qrcode: 'https://ai.antigemini.com/media/wechat-qr.jpg',
+      },
+      loading: false,
+      error: null,
+    } as never)
+
+    const user = userEvent.setup()
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <SignUpForm />
+      </QueryClientProvider>,
+    )
+
+    // Default tab is WeChat signup with 300pt welcome gift callout
+    expect(screen.getByText(/微信扫码注册即送 300 积分体验算力/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /微信扫码一键注册（送 300 积分）/ }),
+    ).toBeInTheDocument()
+
+    // Switch to Email registration tab: no Username field, explicit no-gift notice, Email + Code + Password
+    const emailTab = screen.getByRole('tab', { name: /邮箱注册/ })
+    await user.click(emailTab)
+
+    expect(await screen.findByText(/不含 300 积分新人礼/)).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText(/Enter your username/i)).toBeNull()
+    expect(screen.getByPlaceholderText('name@example.com')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('请输入 6 位邮箱验证码')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /获取验证码/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /邮箱验证并注册/ })).toBeInTheDocument()
+  })
+
+  it('keeps tabbed WeChat and Email/Password login on /sign-in when email_verification is enabled', async () => {
+    vi.spyOn(statusHook, 'useStatus').mockReturnValue({
+      status: {
+        register_enabled: true,
+        password_register_enabled: true,
+        password_login_enabled: true,
+        email_verification: true,
+        wechat_login: true,
+        wechat_qrcode: 'https://ai.antigemini.com/media/wechat-qr.jpg',
+      },
+      loading: false,
+      error: null,
+    } as never)
+
+    const user = userEvent.setup()
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <UserAuthForm />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByRole('tab', { name: /微信登录/ })).toBeInTheDocument()
+    const emailLoginTab = screen.getByRole('tab', { name: /邮箱 \/ 密码登录/ })
+    await user.click(emailLoginTab)
+    expect(
+      await screen.findByPlaceholderText(/Enter your username or email/i),
+    ).toBeInTheDocument()
+  })
 })

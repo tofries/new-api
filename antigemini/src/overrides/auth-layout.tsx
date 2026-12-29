@@ -21,6 +21,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { status } = useStatus()
   const altNode = getAlternateNodeInfo()
   const wechatLoginEnabled = Boolean(status?.wechat_login)
+  const emailVerificationEnabled = Boolean(status?.email_verification)
   const passwordRegisterEnabled =
     (status?.password_register_enabled ??
       status?.data?.password_register_enabled ??
@@ -42,7 +43,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   }
 
   const authCapabilities =
-    !passwordRegisterEnabled && wechatLoginEnabled
+    (!passwordRegisterEnabled || emailVerificationEnabled) && wechatLoginEnabled
       ? []
       : [
           '支持账号密码登录',
@@ -88,7 +89,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <p
             className={`text-muted-foreground ${authCapabilities.length > 0 ? 'mt-2' : 'mt-4'} text-center text-xs font-medium tracking-wide`}
           >
-            新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费
+            {emailVerificationEnabled
+              ? '微信注册即送 300 积分 · 邮箱注册不含赠分 · 老号越用越省 · 官方 API 1:1 透明扣费'
+              : '新用户注册即送 300 积分 · 老号越用越省 · 官方 API 1:1 透明扣费'}
             {altNode && (
               <>
                 {' · '}

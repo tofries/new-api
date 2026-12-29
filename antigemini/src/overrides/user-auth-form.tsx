@@ -47,6 +47,7 @@ export function UserAuthForm(props: AuthFormProps) {
     (status?.password_register_enabled ??
       status?.data?.password_register_enabled ??
       true) !== false
+  const emailVerificationEnabled = Boolean(status?.email_verification)
   const passwordLoginEnabled =
     (status?.password_login_enabled ??
       status?.data?.password_login_enabled ??
@@ -99,7 +100,7 @@ export function UserAuthForm(props: AuthFormProps) {
   }
 
   const useTabbedWeChatGuide =
-    !passwordRegisterEnabled &&
+    (!passwordRegisterEnabled || emailVerificationEnabled) &&
     hasWeChatLogin &&
     !hasOtherOAuthProviders &&
     !passkeyLoginEnabled
@@ -197,7 +198,7 @@ export function UserAuthForm(props: AuthFormProps) {
               value='password'
               className='ag-auth-tabs-trigger font-semibold'
             >
-              内测账号密码登录
+              {emailVerificationEnabled ? '邮箱 / 密码登录' : '内测账号密码登录'}
             </TabsTrigger>
           </TabsList>
 
