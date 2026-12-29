@@ -237,10 +237,31 @@ function extractCombinedParams(search: string, hash = ''): URLSearchParams {
 export function parseShortReceiptIdFromSearch(
   search: string,
   hash = '',
+  pathname = '',
 ): string {
+  const stripTrailing = (v: string) =>
+    v.trim().replace(/[.,;:!?)\]}>。，；！？）】》/]+$/u, '')
+
+  const checkPath = (rawPath: string): string => {
+    const cleanPath = rawPath.split('?')[0] || ''
+    const match = cleanPath.match(/(?:^|\/)r\/([^/?#]+)/i)
+    if (!match?.[1]) return ''
+    const cleaned = stripTrailing(match[1])
+    return SHORT_RECEIPT_ID_RE.test(cleaned) ? cleaned.toLowerCase() : ''
+  }
+
+  if (pathname) {
+    const fromPath = checkPath(pathname)
+    if (fromPath) return fromPath
+  }
+  if (hash) {
+    const fromHashPath = checkPath(hash.replace(/^#/, ''))
+    if (fromHashPath) return fromHashPath
+  }
+
   const params = extractCombinedParams(search, hash)
   const raw = (params.get('s') || params.get('id') || '').trim()
-  const cleaned = raw.replace(/[.,;:!?)\]}>。，；！？）】》]+$/u, '')
+  const cleaned = stripTrailing(raw)
   return SHORT_RECEIPT_ID_RE.test(cleaned) ? cleaned.toLowerCase() : ''
 }
 

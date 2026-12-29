@@ -64,11 +64,15 @@ describe('receipt share codec', () => {
     expect(fromHash?.affCode).toBe('HASH1')
   })
 
-  it('extracts and normalizes short receipt IDs from query or hash', () => {
+  it('extracts and normalizes short receipt IDs from pathname, query, or hash', () => {
+    expect(parseShortReceiptIdFromSearch('', '', '/r/Ab3k9X2m')).toBe('ab3k9x2m')
+    expect(parseShortReceiptIdFromSearch('', '', '/r/ab3k9x2m。')).toBe('ab3k9x2m')
+    expect(parseShortReceiptIdFromSearch('', '#/r/xy78ab90')).toBe('xy78ab90')
     expect(parseShortReceiptIdFromSearch('?s=Ab3k9X2m')).toBe('ab3k9x2m')
     expect(parseShortReceiptIdFromSearch('?s=ab3k9x2m。')).toBe('ab3k9x2m')
     expect(parseShortReceiptIdFromSearch('', '#/r?s=xy78ab90')).toBe('xy78ab90')
     expect(parseShortReceiptIdFromSearch('?s=../evil')).toBe('')
+    expect(parseShortReceiptIdFromSearch('', '', '/r/../evil')).toBe('')
   })
 
   it('parses direct JSON objects returned from short-link API', () => {

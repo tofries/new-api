@@ -125,6 +125,18 @@ const receiptRoute = createRoute({
 })
 attachChildRoute(routeTree, 'AntigeminiReceiptRoute', receiptRoute, '/r')
 
+const receiptShortRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/r/$shortId',
+  component: ReceiptShareRoute,
+})
+attachChildRoute(
+  routeTree,
+  'AntigeminiReceiptShortRoute',
+  receiptShortRoute,
+  '/r/$shortId',
+)
+
 const contactRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/contact',

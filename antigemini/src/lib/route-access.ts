@@ -48,7 +48,7 @@ const REGULAR_USER_ALLOWED_PUBLIC_PATHS = new Set<string>([
   '/setup',
 ])
 
-const REGULAR_USER_ALLOWED_PUBLIC_PREFIXES = ['/pricing/'] as const
+const REGULAR_USER_ALLOWED_PUBLIC_PREFIXES = ['/pricing/', '/r/'] as const
 
 const REGULAR_USER_ALLOWED_PUBLIC_PATTERNS = [/^\/oauth\/[^/]+$/] as const
 

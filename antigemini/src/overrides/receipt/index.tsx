@@ -48,6 +48,9 @@ export function ReceiptShareRoute() {
   const [shortReceipt, setShortReceipt] = useState<SharedReceipt | null>(null)
   const [loadingShort, setLoadingShort] = useState(false)
 
+  const pathnameStr =
+    location.pathname ||
+    (typeof window !== 'undefined' ? window.location.pathname : '')
   const searchStr =
     location.searchStr ||
     (typeof window !== 'undefined' ? window.location.search : '')
@@ -60,8 +63,11 @@ export function ReceiptShareRoute() {
     [searchStr, hashStr],
   )
   const shortId = useMemo(
-    () => (inlineReceipt ? '' : parseShortReceiptIdFromSearch(searchStr, hashStr)),
-    [inlineReceipt, searchStr, hashStr],
+    () =>
+      inlineReceipt
+        ? ''
+        : parseShortReceiptIdFromSearch(searchStr, hashStr, pathnameStr),
+    [inlineReceipt, searchStr, hashStr, pathnameStr],
   )
   const affOverride = useMemo(() => {
     const params = new URLSearchParams(searchStr || '')
