@@ -470,8 +470,9 @@ describe('SignUpForm WeChat-only registration override', () => {
       screen.getByText(/微信扫码注册过的用户直接点此登录（无需密码）/),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/打开「反基米」微信服务号发送该数字（已关注无需重复扫码）/),
+      screen.getByText('打开「反基米」微信服务号发送该数字'),
     ).toBeInTheDocument()
+    expect(screen.queryByText(/已关注无需重复扫码/)).toBeNull()
     expect(screen.getByRole('button', { name: /微信一键登录/ })).toBeInTheDocument()
     expect(screen.queryByPlaceholderText(/Enter your username or email/i)).toBeNull()
 

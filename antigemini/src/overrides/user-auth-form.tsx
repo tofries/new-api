@@ -23,7 +23,7 @@ import { SuppressWeChatOAuthContext } from './oauth-providers'
 
 const WECHAT_LOGIN_STEPS = [
   '点击下方「微信一键登录」获取 5 位数字',
-  '打开「反基米」微信服务号发送该数字（已关注无需重复扫码）',
+  '打开「反基米」微信服务号发送该数字',
   '网页自动完成登录，30 天内免重登',
 ] as const
 
@@ -185,12 +185,18 @@ export function UserAuthForm(props: AuthFormProps) {
     <div className={cn('w-full', props.className)}>
       {passwordLoginEnabled ? (
         <Tabs defaultValue='wechat' className='w-full gap-4'>
-          <TabsList className='grid h-10 w-full grid-cols-2'>
-            <TabsTrigger value='wechat' className='gap-1.5 font-semibold'>
+          <TabsList className='ag-auth-tabs-list grid w-full grid-cols-2'>
+            <TabsTrigger
+              value='wechat'
+              className='ag-auth-tabs-trigger gap-1.5 font-semibold'
+            >
               <IconWeChat className='h-4 w-4' />
               微信登录
             </TabsTrigger>
-            <TabsTrigger value='password' className='font-semibold'>
+            <TabsTrigger
+              value='password'
+              className='ag-auth-tabs-trigger font-semibold'
+            >
               内测账号密码登录
             </TabsTrigger>
           </TabsList>

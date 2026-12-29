@@ -530,6 +530,56 @@ body {
   box-shadow: none !important;
 }
 
+/* Auth /sign-in full-bleed segmented tabs (zero inner gap/whitespace) */
+[data-slot='tabs-list'].ag-auth-tabs-list {
+  height: 44px !important;
+  width: 100%;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 2.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--card);
+}
+
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger {
+  height: 100% !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  background-color: transparent;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger:first-child {
+  border-right: 2px solid var(--border) !important;
+}
+
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger:hover:not([data-active]):not([aria-selected='true']) {
+  background-color: color-mix(in srgb, var(--muted) 70%, transparent);
+  color: var(--foreground);
+}
+
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger[data-active],
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger[aria-selected='true'] {
+  background-color: #ff7eb6 !important;
+  color: #111111 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger:last-child[data-active],
+[data-slot='tabs-trigger'].ag-auth-tabs-trigger:last-child[aria-selected='true'] {
+  border-right: 0 !important;
+}
+
 /* Badges */
 [data-slot='badge'] {
   border: 1.5px solid var(--border);
