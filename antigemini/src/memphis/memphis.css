@@ -16,6 +16,7 @@
 
 .mp-nav { position: sticky; top: 0; z-index: 30; background: var(--paper); border-bottom: 3px solid var(--ink); }
 .mp-nav-in { width: min(1160px, 100% - 40px); margin: auto; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mp-nav-in > a:first-child { flex-shrink: 0; }
 .mp-links { display: flex; gap: 28px; font-weight: 600; font-size: 15px; }
 .mp-links button:hover, .mp-links a:hover, .mp-text-btn:hover { text-decoration: underline wavy var(--orange) 2px; text-underline-offset: 6px; }
 .mp-links a[aria-current='page'] { text-decoration: underline wavy var(--orange) 2px; text-underline-offset: 6px; }
@@ -226,4 +227,8 @@
   .mp-foot-cat { width: 160px; }
 }
 @media (max-width: 520px) { .mp-user-chip { display: none; } }
-@media (max-width: 480px) { .mp-btn:not(.mp-sm, .mp-huge) { padding: 0 19px; } }
+@media (max-width: 480px) {
+  .mp-nav-in { width: calc(100% - 28px); gap: 8px; }
+  .mp-nav-in .mp-row { gap: 8px; }
+  .mp-btn:not(.mp-sm, .mp-huge) { padding: 0 19px; }
+}

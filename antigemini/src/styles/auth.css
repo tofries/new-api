@@ -295,19 +295,21 @@
 
 /* ---- WeChat ---- */
 .ag-on-phone { display: none; }
-.ag-auth-qr { width: 156px; height: 156px; margin: 16px auto; padding: 8px; object-fit: contain; border: 2.5px solid #111; border-radius: 16px; background: #fff; box-shadow: 4px 4px 0 #111; }
-.ag-auth-digits { display: flex; justify-content: center; gap: 9px; margin: 18px 0; user-select: text; }
+.ag-auth-qr { width: 184px; height: 184px; margin: 16px auto; padding: 10px; object-fit: contain; border: 2.5px solid #111; border-radius: 16px; background: #fff; box-shadow: 4px 4px 0 #111; }
+.ag-auth-qr-phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
+.ag-auth-qr-phone { width: min(196px, 68vw); height: min(196px, 68vw); padding: 10px; object-fit: contain; border: 2.5px solid #111; border-radius: 14px; background: #fff; box-shadow: 4px 4px 0 #111; }
+.ag-auth-digits { display: flex; justify-content: center; gap: clamp(6px, 2vw, 9px); margin: 18px 0; user-select: text; }
 .ag-auth-digits span {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 60px;
+  width: clamp(40px, 12vw, 52px);
+  height: clamp(48px, 14vw, 60px);
   border: 2.5px solid #111;
   border-radius: 13px;
   background: #ffd23f;
   color: #111;
   box-shadow: 3px 3px 0 #111;
-  font: 900 30px/1 var(--title);
+  font: 900 clamp(24px, 7vw, 30px)/1 var(--title);
   animation: ag-drop 0.44s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
 }
 .ag-auth-digits span:nth-child(even) { background: #ff7eb6; }

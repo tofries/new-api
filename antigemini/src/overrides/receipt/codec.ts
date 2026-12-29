@@ -57,7 +57,7 @@ export interface TierReceiptTheme {
   ruleColor: string
 }
 
-export const RECEIPT_CNY_RATE = 7.2
+export const RECEIPT_CNY_RATE = 7.25
 
 export const TIER_RECEIPT_THEME: Record<ReceiptTierId, TierReceiptTheme> = {
   normal: {
@@ -188,13 +188,60 @@ export const TIER_RECEIPT_THEME: Record<ReceiptTierId, TierReceiptTheme> = {
   },
 }
 
+const SHORT_RECEIPT_ID_RE = /^[a-z0-9]{6,16}$/i
+
+function cleanBase64UrlToken(input: string): string {
+  let s = String(input || '').trim()
+  if (!s) return ''
+  // Some mobile QR scanners / chat linkifiers percent-encode base64 chars or append trailing punctuation.
+  if (/%[0-9a-f]{2}/i.test(s)) {
+    try {
+      s = decodeURIComponent(s)
+    } catch {
+      // Keep original string if partially encoded.
+    }
+  }
+  // URLSearchParams turns '+' into ' '; whitespace/newlines can sneak in via copy-paste.
+  s = s.replace(/ /g, '+').replace(/[\r\n\t]+/g, '')
+  s = s.replace(/[.,;:!?)\]}>。，；！？）】》]+$/u, '')
+  return s
+}
+
 function base64UrlDecodeUTF8(input: string): string {
-  const normalized = input.replace(/-/g, '+').replace(/_/g, '/')
+  const cleaned = cleanBase64UrlToken(input)
+  if (!cleaned) throw new Error('empty')
+  const normalized = cleaned.replace(/-/g, '+').replace(/_/g, '/')
   const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4)
   const bin = atob(padded)
   const bytes = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
   return new TextDecoder().decode(bytes)
+}
+
+function extractCombinedParams(search: string, hash = ''): URLSearchParams {
+  const combined = new URLSearchParams(search || '')
+  if (hash) {
+    const qIdx = hash.indexOf('?')
+    const rawHashQuery =
+      qIdx >= 0 ? hash.slice(qIdx + 1) : hash.replace(/^#\/?/, '')
+    if (rawHashQuery && (rawHashQuery.includes('=') || rawHashQuery.startsWith('d='))) {
+      const hashParams = new URLSearchParams(rawHashQuery)
+      hashParams.forEach((v, k) => {
+        if (!combined.has(k)) combined.set(k, v)
+      })
+    }
+  }
+  return combined
+}
+
+export function parseShortReceiptIdFromSearch(
+  search: string,
+  hash = '',
+): string {
+  const params = extractCombinedParams(search, hash)
+  const raw = (params.get('s') || params.get('id') || '').trim()
+  const cleaned = raw.replace(/[.,;:!?)\]}>。，；！？）】》]+$/u, '')
+  return SHORT_RECEIPT_ID_RE.test(cleaned) ? cleaned.toLowerCase() : ''
 }
 
 function isValidTier(v: unknown): v is ReceiptTierId {
@@ -257,72 +304,89 @@ export function hashBarcodeBars(seed: string): number[] {
   return bits
 }
 
-export function parseSharedReceiptFromSearch(search: string): SharedReceipt | null {
-  const params = new URLSearchParams(search)
+export function parseSharedReceiptPayload(
+  parsed: unknown,
+  affCodeRaw = '',
+): SharedReceipt | null {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const record = parsed as Record<string, unknown>
+
+  const k = Array.isArray(record.k)
+    ? record.k.map((x) => Math.max(0, Number(x) || 0))
+    : [0, 0, 0, 0, 0]
+  const [input = 0, output = 0, cacheRead = 0, cacheWrite = 0, reasoning = 0] = k
+  const totalTokens = input + output + cacheRead + cacheWrite
+  const hitDenom = input + cacheRead + cacheWrite
+  const cacheHitPct = hitDenom > 0 ? Math.round((cacheRead / hitDenom) * 100) : 0
+  const usdCost = Math.max(0, Number(record.$) || 0)
+  const calls = Math.max(0, Math.round(Number(record.c) || 0))
+
+  const rawModels = Array.isArray(record.m) ? record.m : []
+  const models: SharedReceiptModel[] = rawModels
+    .filter((x): x is unknown[] => Array.isArray(x) && x.length >= 2)
+    .slice(0, 6)
+    .map((x) => ({
+      name: String(x[0] || '未知模型').slice(0, 64),
+      calls: Math.max(0, Math.round(Number(x[1]) || 0)),
+      cost: Math.max(0, Number(x[2]) || 0),
+    }))
+
+  const tierId: ReceiptTierId = isValidTier(record.t) ? record.t : 'normal'
+  const pointsCost = usdCost > 0 ? Math.round(usdCost * POINTS_PER_USD) : 0
+  const affCode = String(
+    affCodeRaw || (typeof record.aff === 'string' ? record.aff : '') || '',
+  )
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 32)
+
+  return {
+    tierId,
+    orderNo: String(record.o || 'AG-RECEIPT').slice(0, 32),
+    serialNo: typeof record.s === 'string' ? record.s.slice(0, 16) : '',
+    customerName:
+      typeof record.n === 'string' && record.n.trim()
+        ? record.n.trim().slice(0, 32)
+        : '匿名反基米玩家',
+    scope: String(record.sc || '消耗概览').slice(0, 48),
+    filter: typeof record.f === 'string' ? record.f.slice(0, 48) : '',
+    terminal: String(record.a || 'Codex Desktop').slice(0, 48),
+    calls,
+    callsUnit:
+      typeof record.u === 'string' && record.u.trim()
+        ? record.u.trim().slice(0, 8)
+        : '次',
+    input,
+    output,
+    cacheRead,
+    cacheWrite,
+    reasoning,
+    totalTokens,
+    cacheHitPct,
+    usdCost,
+    cnyCost: usdCost * RECEIPT_CNY_RATE,
+    pointsCost,
+    models,
+    quote:
+      typeof record.q === 'string' && record.q.trim()
+        ? record.q.slice(0, 96)
+        : TIER_RECEIPT_THEME[tierId].defaultQuote,
+    timeStr: typeof record.tm === 'string' ? record.tm.slice(0, 24) : '',
+    affCode,
+  }
+}
+
+export function parseSharedReceiptFromSearch(
+  search: string,
+  hash = '',
+): SharedReceipt | null {
+  const params = extractCombinedParams(search, hash)
   const raw = params.get('d')?.trim() || ''
-  const affCode = params.get('aff')?.trim() || ''
+  const affCode = (params.get('aff') || '').trim()
   if (!raw) return null
   try {
-    const parsed = JSON.parse(base64UrlDecodeUTF8(raw)) as Record<string, unknown>
-    if (!parsed || typeof parsed !== 'object') return null
-
-    const k = Array.isArray(parsed.k)
-      ? parsed.k.map((x) => Math.max(0, Number(x) || 0))
-      : [0, 0, 0, 0, 0]
-    const [input = 0, output = 0, cacheRead = 0, cacheWrite = 0, reasoning = 0] = k
-    const totalTokens = input + output + cacheRead + cacheWrite
-    const hitDenom = input + cacheRead + cacheWrite
-    const cacheHitPct = hitDenom > 0 ? Math.round((cacheRead / hitDenom) * 100) : 0
-    const usdCost = Math.max(0, Number(parsed.$) || 0)
-    const calls = Math.max(0, Math.round(Number(parsed.c) || 0))
-
-    const rawModels = Array.isArray(parsed.m) ? parsed.m : []
-    const models: SharedReceiptModel[] = rawModels
-      .filter((x): x is unknown[] => Array.isArray(x) && x.length >= 2)
-      .slice(0, 6)
-      .map((x) => ({
-        name: String(x[0] || '未知模型').slice(0, 64),
-        calls: Math.max(0, Math.round(Number(x[1]) || 0)),
-        cost: Math.max(0, Number(x[2]) || 0),
-      }))
-
-    const tierId: ReceiptTierId = isValidTier(parsed.t) ? parsed.t : 'normal'
-    const pointsCost = usdCost > 0 ? Math.round(usdCost * POINTS_PER_USD) : 0
-
-    return {
-      tierId,
-      orderNo: String(parsed.o || 'AG-RECEIPT').slice(0, 32),
-      serialNo: typeof parsed.s === 'string' ? parsed.s.slice(0, 16) : '',
-      customerName:
-        typeof parsed.n === 'string' && parsed.n.trim()
-          ? parsed.n.trim().slice(0, 32)
-          : '匿名反基米玩家',
-      scope: String(parsed.sc || '消耗概览').slice(0, 48),
-      filter: typeof parsed.f === 'string' ? parsed.f.slice(0, 48) : '',
-      terminal: String(parsed.a || 'Codex Desktop').slice(0, 48),
-      calls,
-      callsUnit:
-        typeof parsed.u === 'string' && parsed.u.trim()
-          ? parsed.u.trim().slice(0, 8)
-          : '次',
-      input,
-      output,
-      cacheRead,
-      cacheWrite,
-      reasoning,
-      totalTokens,
-      cacheHitPct,
-      usdCost,
-      cnyCost: usdCost * RECEIPT_CNY_RATE,
-      pointsCost,
-      models,
-      quote:
-        typeof parsed.q === 'string' && parsed.q.trim()
-          ? parsed.q.slice(0, 96)
-          : TIER_RECEIPT_THEME[tierId].defaultQuote,
-      timeStr: typeof parsed.tm === 'string' ? parsed.tm.slice(0, 24) : '',
-      affCode,
-    }
+    const parsed = JSON.parse(base64UrlDecodeUTF8(raw)) as unknown
+    return parseSharedReceiptPayload(parsed, affCode)
   } catch {
     return null
   }

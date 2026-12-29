@@ -24,6 +24,7 @@ export function WeChatPanel({ qrCode, onApproved, onBack, onProgress }: WeChatPa
     onApproved,
   })
   const [copiedCode, setCopiedCode] = useState('')
+  const [showPhoneQr, setShowPhoneQr] = useState(false)
   const copied = Boolean(code) && copiedCode === code
   const confirmed = phase === 'completing'
   const stale = phase === 'expired' || phase === 'error'
@@ -79,12 +80,31 @@ export function WeChatPanel({ qrCode, onApproved, onBack, onProgress }: WeChatPa
           {copied ? '已复制，去微信粘贴' : '复制这 5 位数字'}
         </button>
         {qrCode && (
-          <p className='ag-auth-center'>
+          <div className='ag-auth-center'>
             没关注过？
-            <a className='ag-link' href={qrCode} target='_blank' rel='noreferrer'>
-              保存二维码
-            </a>
-          </p>
+            <button
+              type='button'
+              className='ag-link'
+              onClick={() => setShowPhoneQr((open) => !open)}
+            >
+              {showPhoneQr ? '收起二维码' : '展开长按识别二维码'}
+            </button>
+            {showPhoneQr && (
+              <div className='ag-auth-qr-phone-wrap'>
+                <img
+                  src={qrCode}
+                  alt='反基米微信服务号二维码'
+                  className='ag-auth-qr-phone'
+                />
+                <span>
+                  微信内可直接长按识别，或
+                  <a className='ag-link' href={qrCode} target='_blank' rel='noreferrer'>
+                    打开原图保存
+                  </a>
+                </span>
+              </div>
+            )}
+          </div>
         )}
       </div>
 

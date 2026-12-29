@@ -83,8 +83,8 @@ export function ContactPageRoute() {
 
       <header className="mp-nav">
         <div className="mp-nav-in">
-          <Link to="/" aria-label="反基米首页">
-            <BrandLogo tone="light" className="h-9 w-auto" />
+          <Link to="/" aria-label="反基米首页" className="shrink-0">
+            <BrandLogo tone="light" className="h-8 w-auto sm:h-9" />
           </Link>
           <nav className="mp-links" aria-label="页面导航">
             <Link to="/">首页</Link>
@@ -151,16 +151,16 @@ export function ContactPageRoute() {
 
             <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-[#111] bg-[#fdf6ec] p-4 sm:flex-row sm:items-center">
               <div className="flex shrink-0 flex-col items-center gap-1.5">
-                <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-[#212121] p-1.5 shadow-[3px_3px_0_#111]">
+                <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-[#212121] p-2.5 shadow-[3px_3px_0_#111]">
                   <img
                     src={qqGroupQrUrl}
                     alt={`反基米官方 QQ 群 ${OFFICIAL_QQ_GROUP} 二维码`}
-                    className="size-36 rounded-lg object-contain"
+                    className="size-44 object-contain sm:size-40"
                     loading="eager"
                   />
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-600">
-                  手机 QQ 扫码入群
+                  手机 QQ 扫码或长按识别
                 </span>
               </div>
 
@@ -210,16 +210,16 @@ export function ContactPageRoute() {
 
             <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-[#111] bg-[#fdf6ec] p-4 sm:flex-row sm:items-center">
               <div className="flex shrink-0 flex-col items-center gap-1.5">
-                <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-white p-1.5 shadow-[3px_3px_0_#111]">
+                <div className="overflow-hidden rounded-xl border-2 border-[#111] bg-white p-2.5 shadow-[3px_3px_0_#111]">
                   <img
                     src={wechatSupportQrUrl}
                     alt={`反基米客服微信 ${OFFICIAL_SUPPORT_WECHAT} 二维码`}
-                    className="size-36 rounded-lg object-contain"
+                    className="size-44 object-contain sm:size-40"
                     loading="eager"
                   />
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-600">
-                  手机微信扫码添加
+                  手机微信扫码或长按识别
                 </span>
               </div>
 

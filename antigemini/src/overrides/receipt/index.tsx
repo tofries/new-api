@@ -7,6 +7,7 @@ import {
   Gift,
   Home,
   LayoutDashboard,
+  Loader2,
   ReceiptText,
   Sparkles,
 } from 'lucide-react'
@@ -15,6 +16,7 @@ import { toast } from 'sonner'
 
 import { saveAffiliateCode } from '@/features/auth/lib/storage'
 import { useStatus } from '@/hooks/use-status'
+import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { MemberBadge } from '../../components/member-badge'
@@ -29,8 +31,11 @@ import {
   fmtReceiptUSD,
   hashBarcodeBars,
   parseSharedReceiptFromSearch,
+  parseSharedReceiptPayload,
+  parseShortReceiptIdFromSearch,
   receiptFunEquivalent,
   TIER_RECEIPT_THEME,
+  type SharedReceipt,
 } from './codec'
 
 export function ReceiptShareRoute() {
@@ -40,15 +45,72 @@ export function ReceiptShareRoute() {
   const user = useAuthStore((s) => s.auth.user)
   const [still, setStill] = useState(false)
   const [copiedCode, setCopiedCode] = useState(false)
+  const [shortReceipt, setShortReceipt] = useState<SharedReceipt | null>(null)
+  const [loadingShort, setLoadingShort] = useState(false)
 
   const searchStr =
     location.searchStr ||
     (typeof window !== 'undefined' ? window.location.search : '')
+  const hashStr =
+    location.hash ||
+    (typeof window !== 'undefined' ? window.location.hash : '')
 
-  const receipt = useMemo(
-    () => parseSharedReceiptFromSearch(searchStr),
-    [searchStr],
+  const inlineReceipt = useMemo(
+    () => parseSharedReceiptFromSearch(searchStr, hashStr),
+    [searchStr, hashStr],
   )
+  const shortId = useMemo(
+    () => (inlineReceipt ? '' : parseShortReceiptIdFromSearch(searchStr, hashStr)),
+    [inlineReceipt, searchStr, hashStr],
+  )
+  const affOverride = useMemo(() => {
+    const params = new URLSearchParams(searchStr || '')
+    return (params.get('aff') || '').trim()
+  }, [searchStr])
+
+  useEffect(() => {
+    if (!shortId) {
+      setShortReceipt(null)
+      setLoadingShort(false)
+      return
+    }
+    let active = true
+    setLoadingShort(true)
+    setShortReceipt(null)
+    void api
+      .get(`/api/ag/receipt/share/${encodeURIComponent(shortId)}`, {
+        skipErrorHandler: true,
+        skipAuthRefresh: true,
+      })
+      .then((res) => {
+        if (!active) return
+        const body = res?.data as
+          | {
+              success?: boolean
+              data?: { payload?: unknown; affCode?: string }
+            }
+          | undefined
+        const parsed =
+          body?.success && body.data?.payload
+            ? parseSharedReceiptPayload(
+                body.data.payload,
+                affOverride || body.data.affCode || '',
+              )
+            : null
+        setShortReceipt(parsed)
+      })
+      .catch(() => {
+        if (active) setShortReceipt(null)
+      })
+      .finally(() => {
+        if (active) setLoadingShort(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [shortId, affOverride])
+
+  const receipt = inlineReceipt ?? shortReceipt
 
   const registerEnabled = status?.register_enabled !== false
 
@@ -111,11 +173,14 @@ export function ReceiptShareRoute() {
 
       <header className="mp-nav">
         <div className="mp-nav-in">
-          <Link to="/" aria-label="反基米首页">
-            <BrandLogo tone="light" className="h-9 w-auto" />
+          <Link to="/" aria-label="反基米首页" className="shrink-0">
+            <BrandLogo tone="light" className="h-8 w-auto sm:h-9" />
           </Link>
-          <div className="mp-row">
-            <Link to={'/download' as never} className="mp-btn mp-sm mp-white">
+          <div className="mp-row shrink-0">
+            <Link
+              to={'/download' as never}
+              className="mp-btn mp-sm mp-white hidden sm:inline-flex"
+            >
               <Download size={15} strokeWidth={2.6} />
               下载启动器
             </Link>
@@ -140,21 +205,37 @@ export function ReceiptShareRoute() {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
-        {!receipt ? (
+      <main className="relative z-10 mx-auto w-full max-w-5xl px-3.5 py-6 sm:px-4 sm:py-12">
+        {loadingShort ? (
           <div className="mx-auto max-w-md">
-            <div className="mp-card mp-pad space-y-4 p-7 text-center">
+            <div className="mp-card mp-pad space-y-3 p-7 text-center">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border-[3px] border-[#111] bg-[#ffd23f]">
+                <Loader2 size={24} className="animate-spin" strokeWidth={2.5} />
+              </div>
+              <h1 className="!text-xl leading-tight font-black sm:!text-2xl">
+                正在核验算力小票…
+              </h1>
+              <p className="text-sm text-neutral-600">
+                请稍候，正在加载小票明细与好友邀请信息。
+              </p>
+            </div>
+          </div>
+        ) : !receipt ? (
+          <div className="mx-auto max-w-md">
+            <div className="mp-card mp-pad space-y-4 p-6 text-center sm:p-7">
               <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border-[3px] border-[#111] bg-[#ffd23f]">
                 <ReceiptText size={26} strokeWidth={2.5} />
               </div>
-              <h1 className="text-2xl font-black">反基米算力小票核验页</h1>
+              <h1 className="!text-2xl leading-tight font-black">
+                反基米算力小票核验页
+              </h1>
               <p className="text-sm leading-relaxed text-neutral-600">
                 当前链接缺少小票数据或已被截断，请重新扫描小票底部的二维码，或直接进入反基米官网主页体验免梯子直连。
               </p>
               <div className="flex flex-col gap-2.5 pt-2">
                 <button
                   type="button"
-                  className="mp-btn mp-yellow mp-wide"
+                  className="mp-btn mp-yellow mp-wide !whitespace-normal !px-4 !py-3 !text-[15px] sm:!text-[17px]"
                   onClick={() => void navigate({ to: '/' })}
                 >
                   进入反基米官网主页
@@ -162,7 +243,7 @@ export function ReceiptShareRoute() {
                 </button>
                 <button
                   type="button"
-                  className="mp-btn mp-white mp-wide"
+                  className="mp-btn mp-white mp-wide !whitespace-normal !px-4 !py-3 !text-[15px] sm:!text-[17px]"
                   onClick={() => void navigate({ to: '/download' as never })}
                 >
                   <Download size={18} strokeWidth={2.6} />
@@ -172,21 +253,21 @@ export function ReceiptShareRoute() {
             </div>
           </div>
         ) : (
-          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:justify-center">
+          <div className="grid grid-cols-1 items-start gap-6 sm:gap-7 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:justify-center">
             {/* 左：已核验的热敏算力小票详情（对应小票纸面条形码信息） */}
-            <div className="mx-auto w-full max-w-[430px] space-y-3">
-              <div className="flex items-center justify-between gap-2 rounded-2xl border-[3px] border-[#111] bg-white px-4 py-2.5 text-xs font-bold shadow-[4px_4px_0_#111]">
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200" />
-                  <span>已核验 · 反基米算力小票</span>
+            <div className="mx-auto w-full min-w-0 max-w-[430px] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-2xl border-[3px] border-[#111] bg-white px-3.5 py-2.5 text-xs font-bold shadow-[4px_4px_0_#111] sm:px-4">
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <span className="size-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-emerald-200" />
+                  <span className="truncate">已核验 · 反基米算力小票</span>
                 </span>
-                <code className="font-mono text-[11px] text-neutral-600">
+                <code className="shrink-0 font-mono text-[11px] text-neutral-600">
                   {receipt.orderNo}
                 </code>
               </div>
 
               <article
-                className="relative overflow-hidden rounded-2xl border-[3px] p-5 shadow-[8px_8px_0_#111]"
+                className="relative overflow-hidden rounded-2xl border-[3px] p-4 shadow-[6px_6px_0_#111] sm:p-5 sm:shadow-[8px_8px_0_#111]"
                 style={{
                   background: theme.cardBg,
                   borderColor: theme.cardBorder,
@@ -194,10 +275,10 @@ export function ReceiptShareRoute() {
                 }}
               >
                 {/* 抬头：用户与会员等级 */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                  <div className="min-w-0 flex-1">
                     <h1
-                      className="truncate text-lg font-black tracking-tight"
+                      className="truncate !text-lg leading-snug font-black tracking-tight sm:!text-xl"
                       style={{ color: theme.ink }}
                     >
                       {receipt.customerName === '匿名反基米玩家'
@@ -232,7 +313,7 @@ export function ReceiptShareRoute() {
 
                 {receipt.filter ? (
                   <div
-                    className="mt-2 text-[11px] font-medium"
+                    className="mt-2 break-words text-[11px] font-medium"
                     style={{ color: theme.muted }}
                   >
                     筛选条件：{receipt.filter}
@@ -241,10 +322,10 @@ export function ReceiptShareRoute() {
 
                 {/* 合计总额：人民币 + 积分 + USD + 趣味等价 */}
                 <div
-                  className="my-4 flex items-baseline justify-between gap-2 border-y border-dashed py-3.5"
+                  className="my-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2 border-y border-dashed py-3.5"
                   style={{ borderColor: theme.ruleColor }}
                 >
-                  <div className="space-y-0.5">
+                  <div className="min-w-0 space-y-0.5">
                     <div
                       className="text-xs font-bold"
                       style={{ color: theme.muted }}
@@ -260,9 +341,9 @@ export function ReceiptShareRoute() {
                       </div>
                     ) : null}
                   </div>
-                  <div className="text-right">
+                  <div className="min-w-0 flex-1 text-right">
                     <div
-                      className="font-mono text-3xl font-black tracking-tight"
+                      className="font-mono text-2xl font-black tracking-tight sm:text-3xl"
                       style={{ color: theme.ink }}
                     >
                       {receipt.usdCost > 0
@@ -272,7 +353,7 @@ export function ReceiptShareRoute() {
                           : '¥0.00'}
                     </div>
                     <div
-                      className="mt-0.5 font-mono text-xs font-semibold"
+                      className="mt-0.5 break-words font-mono text-[11px] font-semibold sm:text-xs"
                       style={{ color: theme.muted }}
                     >
                       {receipt.usdCost > 0 ? `${fmtReceiptUSD(receipt.usdCost)} · ` : ''}
@@ -282,7 +363,7 @@ export function ReceiptShareRoute() {
                 </div>
 
                 {/* 三列核心指标 */}
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   {[
                     {
                       val: `${receipt.calls} ${receipt.callsUnit}`,
@@ -299,20 +380,20 @@ export function ReceiptShareRoute() {
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="rounded-xl border px-2 py-2.5 text-center"
+                      className="min-w-0 rounded-xl border px-1.5 py-2 text-center sm:px-2 sm:py-2.5"
                       style={{
                         background: theme.quoteBg,
                         borderColor: theme.ruleColor,
                       }}
                     >
                       <div
-                        className="font-mono text-sm font-black"
+                        className="truncate font-mono text-[13px] font-black sm:text-sm"
                         style={{ color: theme.ink }}
                       >
                         {item.val}
                       </div>
                       <div
-                        className="mt-0.5 text-[10.5px] font-medium"
+                        className="mt-0.5 truncate text-[10px] font-medium sm:text-[10.5px]"
                         style={{ color: theme.muted }}
                       >
                         {item.label}
@@ -421,83 +502,98 @@ export function ReceiptShareRoute() {
               </article>
             </div>
 
-            {/* 右：孟菲斯风格邀请注册与官网直达面板（复用 Web 端 V5 邀请裂变体系） */}
-            <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4 lg:max-w-none">
-              <section className="mp-card mp-yellow p-6 sm:p-7">
+            {/* 右：孟菲斯风格邀请注册与官网直达面板 */}
+            <div className="mx-auto flex w-full min-w-0 max-w-[480px] flex-col gap-4 lg:max-w-none">
+              <section className="mp-card mp-yellow min-w-0 p-5 sm:p-7">
                 <div className="flex flex-wrap items-center gap-2">
                   <MemberBadge tier={tierSpec} size="sm" />
                   {receipt.affCode ? (
                     <button
                       type="button"
                       onClick={handleCopyAffCode}
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#111] bg-white px-3 py-0.5 font-mono text-xs font-black transition hover:bg-neutral-100"
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-full border-2 border-[#111] bg-white px-3 py-0.5 font-mono text-xs font-black transition hover:bg-neutral-100"
                     >
-                      <span>好友邀请码：{receipt.affCode}</span>
+                      <span className="truncate">好友邀请码：{receipt.affCode}</span>
                       {copiedCode ? (
-                        <Check size={13} className="text-emerald-600" />
+                        <Check size={13} className="shrink-0 text-emerald-600" />
                       ) : (
-                        <Copy size={13} />
+                        <Copy size={13} className="shrink-0" />
                       )}
                     </button>
                   ) : null}
                 </div>
 
-                <h2 className="mt-4 !text-2xl leading-tight font-black sm:!text-3xl">
+                <h2 className="mt-4 !text-xl leading-tight font-black sm:!text-2xl lg:!text-3xl">
                   {receipt.affCode
-                    ? '凭好友邀请码注册，立领 300 积分开写'
+                    ? '凭好友邀请码微信注册，立领 300 积分开写'
                     : '免梯子直连 Codex，打印你的专属算力小票'}
                 </h2>
 
                 <p className="mt-2.5 text-sm leading-relaxed font-medium text-neutral-800">
                   {receipt.affCode
-                    ? '已自动为你锁定好友邀请资格：注册立得 300 积分（约官价 ¥15 一杯奶茶算力），装好反基米桌面启动器免配 API Key、免折腾代理，登录即开写。'
+                    ? '已自动为你锁定好友邀请资格：微信注册立得 300 积分（约官价 ¥15 一杯奶茶算力），装好反基米桌面启动器免配 API Key、免折腾代理，登录即开写。'
                     : '反基米桌面启动器支持 Windows & macOS，一键安装并自动配置最新 Codex 桌面版，实时统计消耗并打印会员专属热敏算力小票。'}
                 </p>
 
                 <div className="mt-5 flex flex-col gap-3">
                   {user ? (
-                    <Link to="/dashboard" className="mp-btn mp-ink-btn mp-wide">
+                    <Link
+                      to="/dashboard"
+                      className="mp-btn mp-ink-btn mp-wide !whitespace-normal !px-4 !py-3 text-center !text-[15px] leading-snug sm:!text-[17px]"
+                    >
                       <LayoutDashboard size={19} strokeWidth={2.6} />
                       进入反基米控制台
                     </Link>
                   ) : receipt.affCode && registerEnabled ? (
-                    <a href={signUpHref} className="mp-btn mp-ink-btn mp-wide">
+                    <a
+                      href={signUpHref}
+                      className="mp-btn mp-ink-btn mp-wide !whitespace-normal !px-4 !py-3 text-center !text-[15px] leading-snug sm:!text-[17px]"
+                    >
                       <Gift size={19} strokeWidth={2.6} />
                       用邀请码免费注册 · 立领 300 积分
                       <ArrowRight size={18} strokeWidth={2.8} />
                     </a>
                   ) : (
-                    <Link to="/" className="mp-btn mp-ink-btn mp-wide">
+                    <Link
+                      to="/"
+                      className="mp-btn mp-ink-btn mp-wide !whitespace-normal !px-4 !py-3 text-center !text-[15px] leading-snug sm:!text-[17px]"
+                    >
                       <Home size={19} strokeWidth={2.6} />
                       一键进入反基米官网主页
                       <ArrowRight size={18} strokeWidth={2.8} />
                     </Link>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <Link to={'/download' as never} className="mp-btn mp-sm mp-white">
-                      <Download size={16} strokeWidth={2.6} />
+                  <div className="grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2 sm:gap-3">
+                    <Link
+                      to={'/download' as never}
+                      className="mp-btn mp-sm mp-white min-w-0 !px-3 !text-[13px] sm:!text-sm"
+                    >
+                      <Download size={15} strokeWidth={2.6} />
                       下载桌面启动器
                     </Link>
-                    <Link to="/" className="mp-btn mp-sm mp-white">
-                      <Home size={16} strokeWidth={2.6} />
+                    <Link
+                      to="/"
+                      className="mp-btn mp-sm mp-white min-w-0 !px-3 !text-[13px] sm:!text-sm"
+                    >
+                      <Home size={15} strokeWidth={2.6} />
                       逛逛官网主页
                     </Link>
                   </div>
                 </div>
               </section>
 
-              <section className="mp-card p-5">
+              <section className="mp-card min-w-0 p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#111] bg-[#ff7eb6]">
                     <Sparkles size={19} strokeWidth={2.5} />
                   </span>
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1">
                     <div className="text-sm font-black">
-                      晒热敏算力小票，每周再领 +300 积分
+                      晒热敏算力小票，拉好友一起赚积分
                     </div>
                     <p className="text-xs leading-relaxed text-neutral-600">
-                      下载反基米桌面启动器后，进入「消耗统计」即可随时打出同款热敏算力小票；开启底部「分享码」晒到宿舍群 / 朋友圈 / 小红书，好友扫码注册立领 300 积分，首充你最高再赚 2,600 积分 + 成长值免费冲会员！
+                      下载反基米桌面启动器后，进入「消耗统计」即可随时打出同款热敏算力小票；开启底部「分享码」晒到宿舍群 / 朋友圈 / 小红书，好友扫码微信注册立领 300 积分，首充你还能拿积分与成长值奖励！
                     </p>
                   </div>
                 </div>

@@ -117,7 +117,7 @@ export function WeChatBindCodeDialog({
                 <img
                   src={qrCodeUrl}
                   alt="反基米微信服务号二维码"
-                  className="h-40 w-40 object-contain sm:h-44 sm:w-44"
+                  className="h-44 w-44 object-contain sm:h-48 sm:w-48"
                 />
               </div>
             ) : (

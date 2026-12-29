@@ -265,7 +265,16 @@ if (!rootElement) {
       const s = typeof raw === 'string' ? raw.trim() : ''
       return !s || s === '/logo.png' ? DEFAULT_ICON : s
     }
-    const apply = (name: string) => {
+    const apply = (name: string, onlyIfDefault = false) => {
+      const current = (document.title || '').trim()
+      if (
+        onlyIfDefault &&
+        current &&
+        current !== 'New API' &&
+        current !== DEFAULT_NAME
+      ) {
+        return
+      }
       document.title = name
       const metaTitle = document.querySelector(
         'meta[name="title"]',
@@ -273,13 +282,13 @@ if (!rootElement) {
       if (metaTitle) metaTitle.setAttribute('content', name)
     }
     const cached = readCachedStatus()
-    apply(normalizeName(cached?.system_name))
+    apply(normalizeName(cached?.system_name), true)
     applyFaviconToDom(normalizeLogo(cached?.logo))
 
     queryClient
       .fetchQuery({ ...statusQueryOptions, staleTime: 0 })
       .then((s) => {
-        apply(normalizeName(s?.system_name))
+        apply(normalizeName(s?.system_name), true)
         applyFaviconToDom(normalizeLogo(s?.logo))
       })
       .catch(() => {})
