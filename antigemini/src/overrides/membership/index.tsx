@@ -165,9 +165,9 @@ export function MembershipPage() {
     {
       key: 'big-bonus',
       icon: Flame,
-      title: '主力档开业优惠合计',
+      title: '¥38+ 档开业优惠合计',
       value: `+${selectedTier.bonusPct}%`,
-      desc: `¥38 主力档叠加开业优惠额外多赠 +11.8%（+450 分），本级合计 +${selectedTier.bonusPct}%`,
+      desc: `¥38 及以上档位统一叠加开业优惠额外多赠 +10%，本级合计 +${selectedTier.bonusPct}%`,
       active: isSelectedUnlocked,
     },
     {

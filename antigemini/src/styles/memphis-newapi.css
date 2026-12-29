@@ -724,29 +724,96 @@ body > #root header nav.rounded-2xl {
   border-color: rgba(56, 189, 248, 0.35);
 }
 
-/* Restrained top-right extra bonus badge ("额外 +17%" / "额外 +42%") */
+/* Bright opening-offer extra bonus badge ("开业优惠 +10%") */
 .ag-extra-pill {
-  background-color: #eef6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: linear-gradient(135deg, #fff3b0 0%, #ffd23f 100%);
+  color: #7c2d12;
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.28);
 }
 
 .ag-extra-pill-featured {
-  background-color: #111111;
+  background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
   color: #ffd23f;
-  border: 1px solid #111111;
+  border: 1.5px solid #111111;
+  box-shadow: 0 1px 4px rgba(17, 17, 17, 0.22);
 }
 
 .dark .ag-extra-pill {
-  background-color: rgba(59, 130, 246, 0.16);
-  color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.35);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 210, 63, 0.3) 0%,
+    rgba(251, 146, 60, 0.24) 100%
+  );
+  color: #ffe066;
+  border-color: rgba(255, 210, 63, 0.72);
+  box-shadow: 0 0 10px rgba(255, 210, 63, 0.18);
 }
 
 .dark .ag-extra-pill-featured {
-  background-color: #ffd23f;
+  background: linear-gradient(135deg, #ffe066 0%, #ffd23f 100%);
   color: #111111;
   border-color: #ffd23f;
+  box-shadow: 0 0 12px rgba(255, 210, 63, 0.3);
+}
+
+/* Luminous opening-offer highlight strip in card bonus breakdown & shelf header */
+.ag-opening-inline {
+  background: linear-gradient(90deg, #fff3b0 0%, #ffe066 100%);
+  color: #7c2d12;
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 1px 6px rgba(245, 158, 11, 0.25);
+}
+
+.dark .ag-opening-inline {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 210, 63, 0.26) 0%,
+    rgba(251, 146, 60, 0.22) 100%
+  );
+  color: #fef08a;
+  border-color: rgba(255, 210, 63, 0.72);
+  box-shadow: 0 0 12px rgba(255, 210, 63, 0.2);
+}
+
+.ag-opening-row {
+  background: linear-gradient(90deg, #fff4b8 0%, #ffe066 100%);
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 1px 6px rgba(245, 158, 11, 0.26);
+}
+
+.ag-opening-row-label {
+  color: #7c2d12;
+}
+
+.ag-opening-row-pct {
+  color: #c2410c;
+}
+
+.ag-opening-row-pts {
+  color: #9a3412;
+}
+
+.dark .ag-opening-row {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 210, 63, 0.28) 0%,
+    rgba(251, 146, 60, 0.22) 100%
+  );
+  border-color: rgba(255, 210, 63, 0.76);
+  box-shadow: 0 0 12px rgba(255, 210, 63, 0.22);
+}
+
+.dark .ag-opening-row-label {
+  color: #fef08a;
+}
+
+.dark .ag-opening-row-pct {
+  color: #ffd23f;
+}
+
+.dark .ag-opening-row-pts {
+  color: #fde68a;
 }
 
 /* Prominent yet calm total-bonus block (2a: largest visual anchor for total bonus %) */

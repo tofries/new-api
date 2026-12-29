@@ -383,7 +383,7 @@ describe('AntiGemini Wallet purchase links and redemption flow', () => {
     ).toHaveLength(0)
   })
 
-  it('shows V6 opening-offer copy and USD/CNY official equivalents on every tier card', async () => {
+  it('shows flat +10% opening-offer copy on ¥38+ tiers only and USD/CNY official equivalents on every tier card', async () => {
     setupWalletApiMocks()
     renderWallet()
 
@@ -401,17 +401,29 @@ describe('AntiGemini Wallet purchase links and redemption flow', () => {
       expect(eq?.textContent).toMatch(/¥\d+(\.\d)?/)
     }
 
-    // ¥38 tier for Normal user (0 growth -> Gold): 3800 + 76 (2%) + 450 (11.8% opening) + 350 (gift) = 4676 pts = $32.25 / ¥233.8
+    // ¥38 tier for Normal user (0 growth -> Gold): 3800 + 76 (2%) + 380 (10% opening) + 350 (gift) = 4606 pts = $31.77 / ¥230.3
     const eq38 = document.querySelector('[data-sku-equivalent="card_38"]')
-    expect(eq38?.textContent).toContain('$32.25')
-    expect(eq38?.textContent).toContain('¥233.8')
+    expect(eq38?.textContent).toContain('$31.77')
+    expect(eq38?.textContent).toContain('¥230.3')
 
     // Uses "开业优惠" wording instead of "主力档额外加赠" / "档位额外加赠"
     expect(screen.queryByText(/主力档额外加赠/)).toBeNull()
     expect(screen.queryByText(/档位额外加赠/)).toBeNull()
-    expect(screen.getAllByText('开业优惠 · 额外多赠').length).toBeGreaterThanOrEqual(4)
-    expect(
-      document.querySelector('[data-corner-extra="card_38"]')?.textContent,
-    ).toBe('开业优惠 +11.8%')
+
+    // Flat +10% opening offer applies strictly to ¥38 / ¥68 / ¥98 (no ladder, none on ¥6 / ¥18)
+    expect(screen.getAllByText('开业优惠 · 额外多赠')).toHaveLength(3)
+    expect(document.querySelector('[data-corner-extra="card_6"]')).toBeNull()
+    expect(document.querySelector('[data-corner-extra="card_18"]')).toBeNull()
+    expect(document.querySelector('[data-opening-row="card_6"]')).toBeNull()
+    expect(document.querySelector('[data-opening-row="card_18"]')).toBeNull()
+    for (const skuCode of ['card_38', 'card_68', 'card_98']) {
+      expect(
+        document.querySelector(`[data-corner-extra="${skuCode}"]`)?.textContent,
+      ).toBe('开业优惠 +10%')
+      const openingRow = document.querySelector(`[data-opening-row="${skuCode}"]`)
+      expect(openingRow).not.toBeNull()
+      expect(openingRow?.className).toContain('ag-opening-row')
+      expect(openingRow?.textContent).toContain('+10%')
+    }
   })
 })

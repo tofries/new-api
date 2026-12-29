@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
+  Flame,
   Gift,
   KeyRound,
   Loader2,
@@ -526,8 +527,14 @@ function AntigeminiWalletPage({
                     <h2 className='text-base font-black tracking-tight sm:text-lg'>
                       选择充能档位
                     </h2>
-                    <p className='text-muted-foreground mt-0.5 text-xs sm:text-sm'>
-                      总加赠 = 会员基础加赠 + 开业优惠额外多赠 + 活动/升级礼金 · 按 145 积分 = $1（约 ¥7.25）透明换算官方额度
+                    <p className='text-muted-foreground mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs sm:text-sm'>
+                      <span className='ag-opening-inline inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold'>
+                        <Flame className='size-3.5 shrink-0 fill-orange-500 text-orange-600 dark:fill-amber-300 dark:text-amber-300' />
+                        开业优惠：¥38 及以上档位统一额外多赠 +10%
+                      </span>
+                      <span>
+                        · 可叠会员基础加赠与升级礼金 · 按 145 积分 = $1（约 ¥7.25）透明换算官方额度
+                      </span>
                     </p>
                   </div>
 
@@ -556,8 +563,8 @@ function AntigeminiWalletPage({
                     ) {
                       dynamicSubtitle =
                         offer.unlockedTiers.length > 0
-                          ? `一步升${offer.resultingTier.shortName} · 享开业多赠`
-                          : '大额储备 · 享开业最高多赠'
+                          ? `一步升${offer.resultingTier.shortName} · 享开业 +10%`
+                          : '大额储备 · 享开业 +10%'
                     }
 
                     let bonusStripClass = 'bg-muted/55 text-muted-foreground'
@@ -768,54 +775,80 @@ function AntigeminiWalletPage({
                               className='mt-3 space-y-1.5 border-t border-dashed pt-2.5 text-[11px]'
                             >
                               {offer.reasons.length > 0 ? (
-                                offer.reasons.map((reason) => (
-                                  <div
-                                    key={reason.id}
-                                    className='flex items-center justify-between gap-1.5 leading-snug'
-                                  >
-                                    <span
+                                offer.reasons.map((reason) => {
+                                  const isOpening = reason.tone === 'sku'
+                                  return (
+                                    <div
+                                      key={reason.id}
+                                      data-opening-row={
+                                        isOpening ? offer.sku.code : undefined
+                                      }
                                       className={cn(
-                                        'inline-flex min-w-0 items-center gap-1 truncate',
-                                        reason.tone === 'upgrade' ||
-                                          reason.tone === 'activity'
-                                          ? 'text-foreground font-medium'
-                                          : 'text-muted-foreground',
+                                        'flex items-center justify-between gap-1.5 leading-snug',
+                                        isOpening &&
+                                          'ag-opening-row -mx-1.5 rounded-lg px-1.5 py-1',
                                       )}
                                     >
-                                      {reason.tone === 'upgrade' ||
-                                      reason.tone === 'activity' ? (
-                                        <Sparkles className='size-2.5 shrink-0 text-amber-600 dark:text-amber-400' />
-                                      ) : (
-                                        <span
-                                          className='bg-muted-foreground/45 size-1 shrink-0 rounded-full'
-                                          aria-hidden='true'
-                                        />
-                                      )}
-                                      <span className='truncate'>
-                                        {reason.label}
-                                      </span>
-                                    </span>
-                                    <span className='font-mono whitespace-nowrap tabular-nums'>
-                                      <strong
+                                      <span
                                         className={cn(
-                                          'font-semibold',
-                                          reason.tone === 'upgrade' ||
-                                            reason.tone === 'activity'
-                                            ? 'text-amber-700 dark:text-amber-300'
-                                            : 'text-foreground',
+                                          'inline-flex min-w-0 items-center gap-1 truncate',
+                                          isOpening
+                                            ? 'ag-opening-row-label font-bold'
+                                            : reason.tone === 'upgrade' ||
+                                                reason.tone === 'activity'
+                                              ? 'text-foreground font-medium'
+                                              : 'text-muted-foreground',
                                         )}
                                       >
-                                        {reason.pctLabel}
-                                      </strong>
-                                      <span className='text-muted-foreground ml-1 text-[10px]'>
-                                        +{reason.points.toLocaleString()}
+                                        {isOpening ? (
+                                          <Flame className='size-3 shrink-0 fill-orange-500 text-orange-600 dark:fill-amber-300 dark:text-amber-300' />
+                                        ) : reason.tone === 'upgrade' ||
+                                          reason.tone === 'activity' ? (
+                                          <Sparkles className='size-2.5 shrink-0 text-amber-600 dark:text-amber-400' />
+                                        ) : (
+                                          <span
+                                            className='bg-muted-foreground/45 size-1 shrink-0 rounded-full'
+                                            aria-hidden='true'
+                                          />
+                                        )}
+                                        <span className='truncate'>
+                                          {reason.label}
+                                        </span>
                                       </span>
-                                    </span>
-                                  </div>
-                                ))
+                                      <span className='font-mono whitespace-nowrap tabular-nums'>
+                                        <strong
+                                          className={cn(
+                                            isOpening
+                                              ? 'ag-opening-row-pct font-extrabold'
+                                              : reason.tone === 'upgrade' ||
+                                                  reason.tone === 'activity'
+                                                ? 'font-semibold text-amber-700 dark:text-amber-300'
+                                                : 'text-foreground font-semibold',
+                                          )}
+                                        >
+                                          {reason.pctLabel}
+                                        </strong>
+                                        <span
+                                          className={cn(
+                                            'ml-1 text-[10px]',
+                                            isOpening
+                                              ? 'ag-opening-row-pts font-semibold'
+                                              : 'text-muted-foreground',
+                                          )}
+                                        >
+                                          +{reason.points.toLocaleString()}
+                                        </span>
+                                      </span>
+                                    </div>
+                                  )
+                                })
                               ) : (
                                 <div className='text-muted-foreground flex items-center justify-between'>
-                                  <span>体验基准档</span>
+                                  <span>
+                                    {offer.sku.code === 'card_6'
+                                      ? '体验基准档'
+                                      : '标准充能档'}
+                                  </span>
                                   <span className='font-mono'>无加赠</span>
                                 </div>
                               )}
@@ -1056,19 +1089,43 @@ function AntigeminiWalletPage({
               {selectedOffer.basePoints.toLocaleString()} 分
             </span>
           </div>
-          {selectedOffer.reasons.map((reason) => (
-            <div
-              key={reason.id}
-              className='flex items-center justify-between text-xs'
-            >
-              <span className='text-muted-foreground'>
-                {reason.label}（{reason.pctLabel}）
-              </span>
-              <span className='font-mono font-bold text-emerald-700 dark:text-emerald-400'>
-                +{reason.points.toLocaleString()} 分
-              </span>
-            </div>
-          ))}
+          {selectedOffer.reasons.map((reason) => {
+            const isOpening = reason.tone === 'sku'
+            return (
+              <div
+                key={reason.id}
+                className={cn(
+                  'flex items-center justify-between text-xs',
+                  isOpening && 'ag-opening-row -mx-2 rounded-lg px-2 py-1.5',
+                )}
+              >
+                <span
+                  className={cn(
+                    isOpening
+                      ? 'ag-opening-row-label inline-flex items-center gap-1 font-bold'
+                      : 'text-muted-foreground',
+                  )}
+                >
+                  {isOpening ? (
+                    <Flame className='size-3.5 shrink-0 fill-orange-500 text-orange-600 dark:fill-amber-300 dark:text-amber-300' />
+                  ) : null}
+                  <span>
+                    {reason.label}（{reason.pctLabel}）
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    'font-mono font-bold',
+                    isOpening
+                      ? 'ag-opening-row-pct font-extrabold'
+                      : 'text-emerald-700 dark:text-emerald-400',
+                  )}
+                >
+                  +{reason.points.toLocaleString()} 分
+                </span>
+              </div>
+            )
+          })}
           {selectedOffer.totalBonusPoints > 0 ? (
             <div className='flex items-center justify-between border-t border-dashed pt-2 text-xs'>
               <span className='text-muted-foreground font-medium'>

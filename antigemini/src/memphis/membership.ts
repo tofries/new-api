@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth-store'
  * - Reference FX: 1 USD = ¥7.25 -> 145 积分 = $1.00 = ¥7.25 official value (100 pts = ¥5.00)
  * - Composable Bonus Architecture (evaluated against post-purchase tier `resultingTier`):
  *   Total Bonus = (a) Member Base Bonus (0% → +10%, applies even on ¥6)
- *               + (b) Opening Offer Extra Bonus (¥6: 0%, ¥18: +5%/+90, ¥38: +11.8%/+450, ¥68: +14.7%/+1000, ¥98: +15.3%/+1500)
+ *               + (b) Opening Offer Extra Bonus (flat +10% on ¥38+: ¥6/¥18: 0%, ¥38: +10%/+380, ¥68: +10%/+680, ¥98: +10%/+980)
  *               + (c) Activity Bonus (e.g. 72h OTO leapfrog to Diamond base +6%)
  *               + (d) Upgrade Gift Points (folded into total bonus % & points for clear comparison)
  */
@@ -41,7 +41,7 @@ export interface MemberTierSpec {
   upgradeGift: number
   /** Built-in member base bonus % on ALL tiers (including ¥6): 0, 1, 2, 4, 6, 8, 10 */
   memberBonusPct: number
-  /** Combined flagship ¥38 opening bonus % (memberBonusPct + 11.8): 11.8 → 21.8 */
+  /** Combined ¥38+ opening bonus % (memberBonusPct + 10): 10 → 20 */
   bonusPct: number
   /** Uniform consumption multiplier (1.0; channel groups are decoupled from membership) */
   consumeRatio: number
@@ -72,7 +72,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 0,
     upgradeGift: 0,
     memberBonusPct: 0,
-    bonusPct: 11.8,
+    bonusPct: 10,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: '固定 10 分/天（月封 150 分）',
@@ -93,7 +93,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 6,
     upgradeGift: 100,
     memberBonusPct: 1,
-    bonusPct: 12.8,
+    bonusPct: 11,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -114,15 +114,15 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 38,
     upgradeGift: 250,
     memberBonusPct: 2,
-    bonusPct: 13.8,
+    bonusPct: 12,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
     checkinDay7Chest: 80,
     checkinWeeklyMax: 200,
     channelPerk: '标准高可用算力池',
-    exclusivePerk: '主力档开业优惠叠会员 +13.8% · 邀请首充全额返利',
-    perkSummary: '主力档开业合计 +13.8% · 解锁 7 天满签宝箱',
+    exclusivePerk: '¥38+ 档开业优惠叠会员 +12% · 邀请首充全额返利',
+    perkSummary: '¥38+ 档开业合计 +12% · 解锁 7 天满签宝箱',
     unlocksCheckinChest: true,
     tone: 'gold',
   },
@@ -135,7 +135,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 88,
     upgradeGift: 450,
     memberBonusPct: 4,
-    bonusPct: 15.8,
+    bonusPct: 14,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -143,7 +143,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 240,
     channelPerk: '优先排队通道',
     exclusivePerk: '解锁启动器黑金热敏小票皮肤 · 宝箱升级至 +120 分',
-    perkSummary: '主力档开业合计 +15.8% · 解锁黑金热敏小票皮肤',
+    perkSummary: '¥38+ 档开业合计 +14% · 解锁黑金热敏小票皮肤',
     unlocksCheckinChest: true,
     tone: 'platinum',
   },
@@ -156,7 +156,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 168,
     upgradeGift: 800,
     memberBonusPct: 6,
-    bonusPct: 17.8,
+    bonusPct: 16,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -164,7 +164,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 240,
     channelPerk: '优先排队通道',
     exclusivePerk: '全档位基础 +6% · 晋级一次性领 +800 积分',
-    perkSummary: '主力档开业合计 +17.8% · 晋级礼金 +800 分',
+    perkSummary: '¥38+ 档开业合计 +16% · 晋级礼金 +800 分',
     unlocksCheckinChest: true,
     tone: 'diamond',
   },
@@ -177,7 +177,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 328,
     upgradeGift: 1200,
     memberBonusPct: 8,
-    bonusPct: 19.8,
+    bonusPct: 18,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -185,7 +185,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 300,
     channelPerk: '免费接入防降智小班池',
     exclusivePerk: '低并发防降智小班池 · 周满签 300 分（一杯奶茶）',
-    perkSummary: '主力档开业合计 +19.8% · 免费接入防降智小班池',
+    perkSummary: '¥38+ 档开业合计 +18% · 免费接入防降智小班池',
     unlocksCheckinChest: true,
     tone: 'blackgold',
   },
@@ -198,7 +198,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     threshold: 588,
     upgradeGift: 2000,
     memberBonusPct: 10,
-    bonusPct: 21.8,
+    bonusPct: 20,
     consumeRatio: 1.0,
     consumeDiscountLabel: '',
     checkinDailyDesc: 'D1-3 领 15 分 · D4-6 领 25 分',
@@ -206,7 +206,7 @@ export const MEMBERSHIP_TIERS: readonly MemberTierSpec[] = [
     checkinWeeklyMax: 300,
     channelPerk: '顶配极速通道 + 独享月卡优先配额',
     exclusivePerk: '会员基础 +10% 叠开业优惠 · 累计 4,800 晋级礼',
-    perkSummary: '主力档开业合计 +21.8% · 顶配极速通道与优先配额',
+    perkSummary: '¥38+ 档开业合计 +20% · 顶配极速通道与优先配额',
     unlocksCheckinChest: true,
     tone: 'blackdiamond',
   },
@@ -229,9 +229,9 @@ export interface RechargeSkuSpec {
   subtitle: string
   priceCny: number
   basePoints: number
-  /** Exact V6 opening offer bonus points (¥6: 0, ¥18: +90, ¥38: +450, ¥68: +1000, ¥98: +1500) */
+  /** Exact opening offer bonus points (flat +10% on ¥38+: ¥6/¥18: 0, ¥38: +380, ¥68: +680, ¥98: +980) */
   extraBonusPoints: number
-  /** Opening offer bonus % shown in top-right badge (¥6: 0, ¥18: +5%, ¥38: +11.8%, ¥68: +14.7%, ¥98: +15.3%) */
+  /** Opening offer bonus % shown in top-right badge (¥6/¥18: 0, ¥38/¥68/¥98: +10%) */
   extraBonusPct: number
   featured?: boolean
   featuredTag?: string
@@ -251,11 +251,11 @@ export const RECHARGE_SKUS: readonly RechargeSkuSpec[] = [
   {
     code: 'card_18',
     name: '课设卡',
-    subtitle: '开业优惠 · 应付单次课设',
+    subtitle: '轻量补能 · 应付单次课设',
     priceCny: 18,
     basePoints: 1800,
-    extraBonusPoints: 90,
-    extraBonusPct: 5,
+    extraBonusPoints: 0,
+    extraBonusPct: 0,
   },
   {
     code: 'card_38',
@@ -263,28 +263,28 @@ export const RECHARGE_SKUS: readonly RechargeSkuSpec[] = [
     subtitle: '开业优惠主推 · 多数同学选择',
     priceCny: 38,
     basePoints: 3800,
-    extraBonusPoints: 450,
-    extraBonusPct: 11.8,
+    extraBonusPoints: 380,
+    extraBonusPct: 10,
     featured: true,
     featuredTag: '开业优惠 · 多数同学选择',
   },
   {
     code: 'card_68',
     name: '囤货无忧卡',
-    subtitle: '开业优惠多赠 · 囤货更划算',
+    subtitle: '开业优惠 +10% · 囤货更划算',
     priceCny: 68,
     basePoints: 6800,
-    extraBonusPoints: 1000,
-    extraBonusPct: 14.7,
+    extraBonusPoints: 680,
+    extraBonusPct: 10,
   },
   {
     code: 'card_98',
     name: '进阶直通卡',
-    subtitle: '一步升铂金 · 享开业多赠',
+    subtitle: '一步升铂金 · 享开业 +10%',
     priceCny: 98,
     basePoints: 9800,
-    extraBonusPoints: 1500,
-    extraBonusPct: 15.3,
+    extraBonusPoints: 980,
+    extraBonusPct: 10,
   },
 ] as const
 
