@@ -111,6 +111,24 @@ const MODULE_OVERRIDES = new Map<string, string>([
     path.resolve(__dirname, 'src/overrides/sonner.tsx'),
   ],
   [
+    path.resolve(WEB_DIR, 'src/components/profile-dropdown.tsx'),
+    path.resolve(__dirname, 'src/overrides/profile-dropdown.tsx'),
+  ],
+  [
+    path.resolve(
+      WEB_DIR,
+      'src/components/layout/components/mobile-drawer.tsx',
+    ),
+    path.resolve(__dirname, 'src/overrides/mobile-drawer.tsx'),
+  ],
+  [
+    path.resolve(
+      WEB_DIR,
+      'src/components/layout/components/authenticated-layout.tsx',
+    ),
+    path.resolve(__dirname, 'src/overrides/authenticated-layout.tsx'),
+  ],
+  [
     path.resolve(
       WEB_DIR,
       'src/features/playground/components/message/message-error.tsx',

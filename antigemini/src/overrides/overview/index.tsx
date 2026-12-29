@@ -5,8 +5,6 @@ import {
   FileText,
   Gift,
   KeyRound,
-  Settings2,
-  ShieldCheck,
   Wallet,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -157,24 +155,6 @@ function PersonalBannerCard({
             >
               <Wallet className='size-3.5' />
               充能升级
-            </Button>
-            <Button
-              variant='outline'
-              size='sm'
-              className='h-8 gap-1.5 text-xs'
-              render={<Link to='/profile' />}
-            >
-              <Settings2 className='size-3.5' />
-              账号偏好
-            </Button>
-            <Button
-              variant='outline'
-              size='sm'
-              className='h-8 gap-1.5 text-xs'
-              render={<Link to='/security' />}
-            >
-              <ShieldCheck className='size-3.5' />
-              安全设置
             </Button>
           </div>
         </div>

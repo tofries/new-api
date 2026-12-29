@@ -1,0 +1,126 @@
+import { useNavigate } from '@tanstack/react-router'
+import { Activity, Crown, LogOut, Wallet } from 'lucide-react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { ProfileDropdown as UpstreamProfileDropdown } from '@/components/profile-dropdown'
+import { SignOutDialog } from '@/components/sign-out-dialog'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import useDialogState from '@/hooks/use-dialog'
+import { useUserDisplay } from '@/hooks/use-user-display'
+import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
+import { useAuthStore } from '@/stores/auth-store'
+
+import { isAdminRole } from '../lib/route-access'
+
+const avatarFallbackClassName = 'font-semibold text-white'
+
+/**
+ * AntiGemini override for top-bar `ProfileDropdown`:
+ * - Admins retain the full upstream menu (Profile, Security, Wallet, System Settings).
+ * - Regular users only see entries for pages they are allowed to access (no /profile or /security).
+ */
+export function ProfileDropdown() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [open, setOpen] = useDialogState()
+  const user = useAuthStore((state) => state.auth.user)
+  const { displayName, roleLabel } = useUserDisplay(user)
+  const avatarName = user?.username || displayName
+  const avatarFallback = getUserAvatarFallback(avatarName)
+  const avatarFallbackStyle = useMemo(
+    () => getUserAvatarStyle(avatarName),
+    [avatarName],
+  )
+
+  if (isAdminRole(user?.role)) {
+    return <UpstreamProfileDropdown />
+  }
+
+  return (
+    <>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          render={<Button variant='ghost' className='relative size-6 p-0' />}
+        >
+          <Avatar className='size-6'>
+            <AvatarFallback
+              className={`${avatarFallbackClassName} text-[11px]`}
+              style={avatarFallbackStyle}
+            >
+              {avatarFallback}
+            </AvatarFallback>
+          </Avatar>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end' sideOffset={8} className='w-56'>
+          <div className='flex items-center gap-2 px-1.5 py-1.5'>
+            <Avatar className='size-8'>
+              <AvatarFallback
+                className={`${avatarFallbackClassName} text-xs`}
+                style={avatarFallbackStyle}
+              >
+                {avatarFallback}
+              </AvatarFallback>
+            </Avatar>
+            <div className='flex flex-1 flex-col gap-0.5 overflow-hidden'>
+              <p className='text-foreground truncate text-sm font-medium'>
+                {displayName}
+              </p>
+              <div className='flex items-center gap-1.5'>
+                <span className='text-muted-foreground text-xs'>
+                  {roleLabel}
+                </span>
+                {user?.group && (
+                  <>
+                    <span className='text-muted-foreground text-xs'>·</span>
+                    <span className='text-muted-foreground truncate text-xs'>
+                      {String(user.group)}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem
+            onClick={() => navigate({ to: '/dashboard/overview' })}
+          >
+            <Activity className='size-4' />
+            概览
+          </DropdownMenuItem>
+
+          <DropdownMenuItem onClick={() => navigate({ to: '/wallet' })}>
+            <Wallet className='size-4' />
+            钱包与充值
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            onClick={() => navigate({ to: '/membership' as never })}
+          >
+            <Crown className='size-4' />
+            会员中心
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
+            <LogOut className='size-4' />
+            {t('Sign out')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <SignOutDialog open={!!open} onOpenChange={setOpen} />
+    </>
+  )
+}

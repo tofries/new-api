@@ -1,7 +1,12 @@
 import './init-locale'
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
+import {
+  createRoute,
+  createRouter,
+  redirect,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
@@ -9,6 +14,7 @@ import { DirectionProvider } from '@/context/direction-provider'
 import { FontProvider } from '@/context/font-provider'
 import { ThemeProvider } from '@/context/theme-provider'
 import i18n from '@/i18n/config'
+import { resolveAuthentication } from '@/lib/auth-session'
 import { installBuildMetadata } from '@/lib/build-metadata'
 import '@/lib/dayjs'
 import { applyFaviconToDom } from '@/lib/dom-utils'
@@ -18,12 +24,18 @@ import { readCachedStatus, statusQueryOptions } from '@/lib/status-query'
 import { Route as rootRoute } from '@/routes/__root'
 import { Route as authenticatedRoute } from '@/routes/_authenticated/route'
 import { routeTree } from '@/routeTree.gen'
+import { useAuthStore } from '@/stores/auth-store'
 
 // Memphis theme layer imports upstream `@/styles/index.css` first and registers `@source ".."`
 // so Tailwind v4 scans both `../web/src` and `antigemini/src` in a single pass.
 import './styles/memphis-newapi.css'
 
 import { DevMemberPreviewBar } from './components/dev-member-preview-bar'
+import {
+  getRestrictedAuthenticatedRedirect,
+  getRestrictedPublicRedirect,
+  isAdminOnlyPublicPath,
+} from './lib/route-access'
 import { AdminGrowthOpsPage } from './overrides/admin-growth'
 import { ContactPageRoute } from './overrides/contact'
 import { DownloadPageRoute } from './overrides/download'
@@ -177,6 +189,49 @@ attachChildRoute(
   adminGrowthRoute,
   '/admin-growth',
 )
+
+type RouteBeforeLoad = (ctx: {
+  location?: { pathname?: string; href?: string }
+  [key: string]: unknown
+}) => unknown | Promise<unknown>
+
+function wrapRouteBeforeLoad(
+  node: unknown,
+  afterGuard: (pathname: string) => unknown | Promise<unknown>,
+) {
+  const target = node as { options?: { beforeLoad?: RouteBeforeLoad } } | null
+  if (!target?.options) return
+  const original = target.options.beforeLoad
+  target.options.beforeLoad = async (ctx) => {
+    const result = original ? await original(ctx) : undefined
+    const pathname = ctx?.location?.pathname || ''
+    await afterGuard(pathname)
+    return result
+  }
+}
+
+// Enforce non-admin page restrictions at route level (before child chunks/queries load):
+// 1. Admin-only public routes (/about, /rankings) redirect non-admins away.
+wrapRouteBeforeLoad(routeTree, async (pathname) => {
+  if (!isAdminOnlyPublicPath(pathname)) return
+  if (!useAuthStore.getState().auth.user) {
+    await resolveAuthentication()
+  }
+  const user = useAuthStore.getState().auth.user
+  const target = getRestrictedPublicRedirect(pathname, user?.role, Boolean(user))
+  if (target) {
+    throw redirect({ to: target, replace: true })
+  }
+})
+
+// 2. Authenticated console routes outside the regular user's 6 allowed pages redirect to /dashboard/overview.
+wrapRouteBeforeLoad(authRouteNode, (pathname) => {
+  const user = useAuthStore.getState().auth.user
+  const target = getRestrictedAuthenticatedRedirect(pathname, user?.role)
+  if (target) {
+    throw redirect({ to: target, replace: true })
+  }
+})
 
 initializeFrontendCache()
 installBuildMetadata()
