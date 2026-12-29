@@ -44,6 +44,17 @@ const MODULE_OVERRIDES = new Map<string, string>([
     path.resolve(__dirname, 'src/overrides/auth-layout.tsx'),
   ],
   [
+    path.resolve(WEB_DIR, 'src/features/auth/components/oauth-providers.tsx'),
+    path.resolve(__dirname, 'src/overrides/oauth-providers.tsx'),
+  ],
+  [
+    path.resolve(
+      WEB_DIR,
+      'src/features/security/components/dialogs/wechat-bind-dialog.tsx',
+    ),
+    path.resolve(__dirname, 'src/overrides/wechat-bind-dialog.tsx'),
+  ],
+  [
     path.resolve(WEB_DIR, 'src/hooks/use-top-nav-links.ts'),
     path.resolve(__dirname, 'src/overrides/use-top-nav-links.ts'),
   ],

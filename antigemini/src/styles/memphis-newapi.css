@@ -915,3 +915,334 @@ body > #root header nav.rounded-2xl {
   background: linear-gradient(135deg, #211838 0%, #312357 100%);
   color: #ddd6fe;
 }
+
+/* ==========================================================================
+   WeChat Scheme B Animated 5-Digit Auto-Login Modal (Memphis /download style)
+   ========================================================================== */
+.ag-wx-dialog {
+  border-radius: 22px !important;
+  border: 3px solid var(--border) !important;
+  box-shadow: 9px 9px 0 var(--ag-shadow-color) !important;
+}
+
+.dark .ag-wx-dialog {
+  border-color: #ffd23f !important;
+  box-shadow: 9px 9px 0 #06070b !important;
+}
+
+.ag-wx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #22c3b5;
+  color: #111111;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0 #111111;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ag-wx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.ag-wx-guide-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ag-wx-theater {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ag-wx-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ag-wx-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ag-wx-step-btn {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  padding: 9px 10px 11px;
+  border-radius: 12px;
+  border: 2.5px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 3px 3px 0 var(--ag-shadow-color);
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.ag-wx-step-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #22c3b5;
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+
+.ag-wx-step-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ag-shadow-color);
+}
+
+.ag-wx-step-btn[data-on] {
+  background: #ffd23f;
+  color: #111111;
+  border-color: #111111;
+  box-shadow: 4px 4px 0 #111111;
+  transform: translate(-1px, -2px);
+}
+
+.ag-wx-step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.ag-wx-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffd23f;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.ag-wx-step-btn small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.78;
+}
+
+.ag-wx-action-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fdf6ec;
+  color: #111111;
+  border: 2.5px solid #111111;
+  box-shadow: 5px 5px 0 #111111;
+}
+
+.dark .ag-wx-action-card {
+  background: #1a1d28;
+  color: #f8fafc;
+  border-color: #ffd23f;
+  box-shadow: 5px 5px 0 #06070b;
+}
+
+.ag-wx-qr-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.ag-wx-qr-frame {
+  padding: 8px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2.5px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+.ag-wx-qr-empty {
+  width: 176px;
+  height: 176px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px dashed var(--border);
+}
+
+.ag-wx-digits {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ag-wx-digit-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #111111;
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 24px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .ag-wx-digit-tile {
+  background: #0f121a;
+  color: #ffd23f;
+  border-color: #ffd23f;
+  box-shadow: 3px 3px 0 #06070b;
+}
+
+.ag-wx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.12s ease;
+}
+
+.ag-wx-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #111111;
+}
+
+.ag-wx-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+.ag-wx-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ag-wx-btn-primary {
+  background: #ffd23f;
+  color: #111111;
+}
+
+.ag-wx-btn-ghost {
+  background: #ffffff;
+  color: #111111;
+}
+
+.dark .ag-wx-btn-ghost {
+  background: #242938;
+  color: #f8fafc;
+  border-color: #475569;
+  box-shadow: 3px 3px 0 #06070b;
+}
+
+.ag-wx-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 2px solid #111111;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ag-wx-status-wait {
+  background: #ffffff;
+  color: #111111;
+}
+
+.dark .ag-wx-status-wait {
+  background: #111520;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.ag-wx-status-ok {
+  background: #22c3b5;
+  color: #111111;
+}
+
+.ag-wx-status-warn {
+  background: #ffd23f;
+  color: #111111;
+}
+
+.ag-wx-status-err {
+  background: #ff7eb6;
+  color: #111111;
+}
+
+.ag-wx-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #22c3b5;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(34, 195, 181, 0.7);
+  animation: ag-wx-pulse 1.6s infinite;
+}
+
+@keyframes ag-wx-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 195, 181, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(34, 195, 181, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 195, 181, 0);
+  }
+}
+
+@media (max-width: 720px) {
+  .ag-wx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ag-wx-action-card {
+    order: -1;
+  }
+  .ag-wx-steps {
+    gap: 6px;
+  }
+  .ag-wx-step-btn {
+    padding: 8px 8px 10px;
+  }
+}
