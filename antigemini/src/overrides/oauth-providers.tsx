@@ -1,7 +1,10 @@
+import { Loader2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { IconWeChat } from '@/assets/brand-icons'
+import { Button } from '@/components/ui/button'
 import { wechatLoginByCode } from '@/features/auth/api'
 import { OAuthProviders as UpstreamOAuthProviders } from '@/features/auth/components/oauth-providers'
 import { useAuthRedirect } from '@/features/auth/hooks/use-auth-redirect'
@@ -9,6 +12,7 @@ import type { SystemStatus } from '@/features/auth/types'
 import { handleServerError } from '@/lib/handle-server-error'
 import { AuthOperationError } from '@/lib/secure-verification'
 import { createServerError } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 
 import { WeChatAutoLoginDialog } from '../components/wechat-auto-login-dialog'
 
@@ -26,6 +30,9 @@ type OAuthProvidersProps = {
  * Intercepts WeChat sign-in / sign-up clicks on both /sign-in and /sign-up to
  * launch our Scheme B animated 5-digit auto-login modal, then exchanges the
  * single-use handoff code through New-API's native GET /api/oauth/wechat.
+ * When password self-registration is disabled and WeChat is the sole OAuth
+ * provider, promotes WeChat sign-in as the primary top action above a clean
+ * beta-user password login divider.
  */
 export function OAuthProviders(props: OAuthProvidersProps) {
   const { t } = useTranslation()
@@ -33,7 +40,9 @@ export function OAuthProviders(props: OAuthProvidersProps) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [completing, setCompleting] = useState(false)
 
-  const { status, onWeChatLogin, redirectTo } = props
+  const status = props.status
+  const onWeChatLogin = props.onWeChatLogin
+  const redirectTo = props.redirectTo
 
   const wechatQrCodeUrl = useMemo(() => {
     return (
@@ -50,6 +59,24 @@ export function OAuthProviders(props: OAuthProvidersProps) {
   }, [status])
 
   const shouldUseAutoWeChat = Boolean(status?.wechat_login && onWeChatLogin)
+  const passwordRegisterEnabled =
+    (status?.password_register_enabled ??
+      status?.data?.password_register_enabled ??
+      true) !== false
+  const passwordLoginEnabled =
+    (status?.password_login_enabled ??
+      status?.data?.password_login_enabled ??
+      true) !== false
+  const hasOtherOAuthProviders = Boolean(
+    status?.github_oauth ||
+      status?.discord_oauth ||
+      status?.oidc_enabled ||
+      status?.linuxdo_oauth ||
+      status?.telegram_oauth ||
+      (status?.custom_oauth_providers?.length ?? 0) > 0,
+  )
+  const useWeChatPrimaryLayout =
+    shouldUseAutoWeChat && !passwordRegisterEnabled && !hasOtherOAuthProviders
 
   const handleApproved = async (handoffCode: string) => {
     const loginFailedMessage = t('Login failed')
@@ -78,20 +105,51 @@ export function OAuthProviders(props: OAuthProvidersProps) {
 
   return (
     <>
-      <UpstreamOAuthProviders
-        {...props}
-        isWeChatLoading={props.isWeChatLoading || completing}
-        onWeChatLogin={
-          shouldUseAutoWeChat ? () => setDialogOpen(true) : onWeChatLogin
-        }
-      />
+      {useWeChatPrimaryLayout ? (
+        <div className={cn('space-y-4', props.className)}>
+          <Button
+            type='button'
+            disabled={props.disabled || props.isWeChatLoading || completing}
+            onClick={() => setDialogOpen(true)}
+            className='h-11 w-full justify-center gap-2 rounded-lg text-sm font-semibold'
+          >
+            {props.isWeChatLoading || completing ? (
+              <Loader2 className='h-4 w-4 animate-spin' />
+            ) : (
+              <IconWeChat className='h-4 w-4' />
+            )}
+            微信一键登录
+          </Button>
+
+          {passwordLoginEnabled && (
+            <div className='relative'>
+              <div className='absolute inset-0 flex items-center'>
+                <span className='w-full border-t' />
+              </div>
+              <div className='relative flex justify-center text-xs'>
+                <span className='bg-card text-muted-foreground px-2'>
+                  或内测用户账号密码登录
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <UpstreamOAuthProviders
+          {...props}
+          isWeChatLoading={props.isWeChatLoading || completing}
+          onWeChatLogin={
+            shouldUseAutoWeChat ? () => setDialogOpen(true) : onWeChatLogin
+          }
+        />
+      )}
 
       {shouldUseAutoWeChat && (
         <WeChatAutoLoginDialog
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           qrCodeUrl={wechatQrCodeUrl}
-          purpose="login"
+          purpose='login'
           onApproved={handleApproved}
         />
       )}

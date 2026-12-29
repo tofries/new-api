@@ -258,17 +258,17 @@ export function WeChatAutoLoginDialog({
         <span className="flex flex-wrap items-center gap-2">
           <span className="ag-wx-badge">
             <Sparkles className="h-3.5 w-3.5" />
-            {isBind ? '微信绑定' : '微信扫码登录'}
+            {isBind ? '微信绑定' : '微信一键登录'}
           </span>
           <span className="text-lg font-black tracking-tight">
-            {isBind ? '扫码发送 5 位数字完成绑定' : '扫码发送 5 位数字，网页自动登录'}
+            {isBind ? '发送 5 位数字完成绑定' : '发送 5 位数字，网页自动登录'}
           </span>
         </span>
       }
       description={
         isBind
-          ? '微信扫右侧二维码进入服务号，发送下方 5 位不重复数字，网页将自动弹出绑定确认。'
-          : '新用户扫码关注、老用户扫码直接进聊天框，把下方 5 位不重复数字发给服务号即可秒登。'
+          ? '已关注服务号可直接发送下方 5 位数字，未关注请先扫右侧二维码，网页将自动弹出绑定确认。'
+          : '新用户扫码关注；已关注用户无需重复扫码，直接在微信服务号发送下方 5 位数字即可秒登（网页 30 天免重登）。'
       }
       contentClassName="ag-wx-dialog sm:max-w-[780px]"
       headerClassName="text-left"

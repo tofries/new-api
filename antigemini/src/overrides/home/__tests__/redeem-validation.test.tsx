@@ -26,6 +26,7 @@ import { AuthLayout } from '../../auth-layout'
 import { ContactPageRoute } from '../../contact'
 import { GeneralError } from '../../errors/general-error'
 import { handleServerError } from '../../handle-server-error'
+import { OAuthProviders } from '../../oauth-providers'
 import { SignUpForm } from '../../sign-up-form'
 import { Home } from '../index'
 
@@ -356,16 +357,16 @@ describe('SignUpForm WeChat-only registration override', () => {
       </QueryClientProvider>,
     )
 
-    // Username/password registration controls and verbose small copy must not be rendered
+    // Username/password registration controls, verbose alert copy, and duplicate sign-in link must not be rendered
     expect(screen.queryByLabelText(/Username/i)).toBeNull()
     expect(screen.queryByLabelText(/Password/i)).toBeNull()
     expect(screen.queryByRole('button', { name: /Create account/i })).toBeNull()
     expect(screen.queryByText(/当前已关闭用户名密码注册，微信扫码进入服务号/)).toBeNull()
+    expect(screen.queryByRole('link', { name: /立即前往登录/ })).toBeNull()
     expect(getAffiliateCode()).toBe('WXONLY99')
 
-    // Beta-user sign-in link and WeChat registration CTA must be present
-    expect(screen.getByText(/内测用户仍可正常使用用户名和密码登录/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /立即前往登录/ })).toHaveAttribute('href', '/sign-in')
+    // Beta-user note and WeChat registration CTA must be present
+    expect(screen.getByText(/内测用户请点上方「登录」使用用户名和密码/)).toBeInTheDocument()
     const wxBtn = screen.getByRole('button', { name: /微信扫码一键注册/ })
     await user.click(wxBtn)
 
@@ -374,6 +375,49 @@ describe('SignUpForm WeChat-only registration override', () => {
       expect.objectContaining({ method: 'POST' }),
     )
     window.history.replaceState({}, '', '/')
+  })
+
+  it('promotes primary WeChat login above beta-user password divider on /sign-in when password_register_enabled is false', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: {
+          ticket: 'b'.repeat(48),
+          code: '73915',
+          purpose: 'login',
+          expiresAt: new Date(Date.now() + 300_000).toISOString(),
+          expiresInSeconds: 300,
+        },
+      }),
+    } as never)
+
+    const user = userEvent.setup()
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <OAuthProviders
+          status={{
+            wechat_login: true,
+            wechat_qrcode: 'https://test.antigemini.com/media/wechat-qr.jpg',
+            password_register_enabled: false,
+            password_login_enabled: true,
+          }}
+          onWeChatLogin={vi.fn()}
+        />
+      </QueryClientProvider>,
+    )
+
+    const wxLoginBtn = screen.getByRole('button', { name: /微信一键登录/ })
+    expect(wxLoginBtn).toBeInTheDocument()
+    expect(screen.getByText(/或内测用户账号密码登录/)).toBeInTheDocument()
+
+    await user.click(wxLoginBtn)
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/ag/wechat-login/session',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    expect(await screen.findByText(/无需重复扫码/)).toBeInTheDocument()
   })
 
   it('delegates to upstream username/password registration form when password_register_enabled is true', () => {

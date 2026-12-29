@@ -162,11 +162,6 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
 
   return (
     <div className={cn('grid gap-4', props.className)}>
-      <Alert>
-        <ShieldCheck className='h-4 w-4 text-[#22C3B5]' />
-        <AlertTitle>新用户请使用微信扫码注册</AlertTitle>
-      </Alert>
-
       <LegalConsent
         status={status}
         checked={agreedToLegal}
@@ -188,13 +183,7 @@ export function SignUpForm(props: React.HTMLAttributes<HTMLFormElement>) {
       </Button>
 
       <p className='text-muted-foreground text-center text-xs'>
-        内测用户仍可正常使用用户名和密码登录，
-        <Link
-          to='/sign-in'
-          className='text-foreground hover:text-primary font-medium underline underline-offset-4'
-        >
-          立即前往登录
-        </Link>
+        内测用户请点上方「登录」使用用户名和密码
       </p>
 
       <WeChatAutoLoginDialog
