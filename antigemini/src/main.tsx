@@ -26,6 +26,7 @@ import { AdminGrowthOpsPage } from './overrides/admin-growth'
 import { ContactPageRoute } from './overrides/contact'
 import { DownloadPageRoute } from './overrides/download'
 import { InvitePage } from './overrides/invite'
+import { LauncherAuthPageRoute } from './overrides/launcher-auth'
 import { MembershipPage } from './overrides/membership'
 import { ReceiptShareRoute } from './overrides/receipt'
 
@@ -103,6 +104,18 @@ const contactRoute = createRoute({
   component: ContactPageRoute,
 })
 attachChildRoute(routeTree, 'AntigeminiContactRoute', contactRoute, '/contact')
+
+const launcherAuthRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/launcher-auth',
+  component: LauncherAuthPageRoute,
+})
+attachChildRoute(
+  routeTree,
+  'AntigeminiLauncherAuthRoute',
+  launcherAuthRoute,
+  '/launcher-auth',
+)
 
 const rootChildren = (routeTree as unknown as { children?: unknown }).children
 const authRouteNode = Array.isArray(rootChildren)
