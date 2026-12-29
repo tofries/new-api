@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { AuthenticatedLayout } from '../../overrides/authenticated-layout'
 import { OverviewDashboard } from '../../overrides/overview'
 import { ProfileDropdown } from '../../overrides/profile-dropdown'
 import {
@@ -15,10 +16,12 @@ import {
   isAdminOnlyPublicPath,
   isAdminRole,
   isRegularUserAllowedAuthenticatedPath,
+  isRegularUserAllowedPublicOrAuthPath,
   normalizePathname,
 } from '../route-access'
 
 const navigateMock = vi.fn()
+let currentMockPathname = '/dashboard/overview'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual =
@@ -39,9 +42,15 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
       </a>
     ),
     useNavigate: () => navigateMock,
-    useLocation: () => ({ pathname: '/dashboard/overview', href: '/dashboard/overview' }),
+    useLocation: () => ({ pathname: currentMockPathname, href: currentMockPathname }),
   }
 })
+
+vi.mock('@/components/layout/components/authenticated-layout', () => ({
+  AuthenticatedLayout: ({ children }: { children?: ReactNode }) => (
+    <div data-testid='upstream-auth-layout'>{children}</div>
+  ),
+}))
 
 vi.mock('@/hooks/use-status', () => ({
   useStatus: () => ({
@@ -136,6 +145,7 @@ vi.mock('../../memphis/membership', () => ({
 
 afterEach(() => {
   vi.clearAllMocks()
+  currentMockPathname = '/dashboard/overview'
   useAuthStore.getState().auth.reset()
 })
 
@@ -246,9 +256,45 @@ describe('route-access policy for regular users vs admins', () => {
       '/forgot-password',
     ]) {
       expect(isAdminOnlyPublicPath(publicPath)).toBe(false)
+      expect(isRegularUserAllowedPublicOrAuthPath(publicPath)).toBe(true)
       expect(
         getRestrictedPublicRedirect(publicPath, ROLE.COMMON, true),
       ).toBeNull()
+      // Transitioning from console to any allowed public/auth page must never be yanked back
+      expect(
+        getRestrictedAuthenticatedRedirect(publicPath, ROLE.COMMON),
+      ).toBeNull()
+    }
+  })
+
+  it('does not redirect away when AuthenticatedLayout transitions to /, /pricing, /download, or /contact', () => {
+    useAuthStore.getState().auth.setUser({
+      id: 27,
+      username: 'wechat_27',
+      display_name: 'WeChat User',
+      role: ROLE.COMMON,
+    } as never)
+
+    for (const publicPath of ['/', '/pricing', '/download', '/contact']) {
+      navigateMock.mockClear()
+      currentMockPathname = publicPath
+      const { unmount } = render(<AuthenticatedLayout />)
+      expect(navigateMock).not.toHaveBeenCalled()
+      expect(screen.getByTestId('upstream-auth-layout')).toBeInTheDocument()
+      unmount()
+    }
+
+    // Still blocks restricted console paths like /profile and /security
+    for (const blockedPath of ['/profile', '/security', '/playground']) {
+      navigateMock.mockClear()
+      currentMockPathname = blockedPath
+      const { unmount } = render(<AuthenticatedLayout />)
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/dashboard/overview',
+        replace: true,
+      })
+      expect(screen.queryByTestId('upstream-auth-layout')).toBeNull()
+      unmount()
     }
   })
 })

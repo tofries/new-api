@@ -19,6 +19,39 @@ const REGULAR_USER_ALLOWED_AUTHENTICATED_PATHS = new Set<string>([
   '/invite',
 ])
 
+/**
+ * Public, auth, and error routes that regular users are always allowed to visit
+ * (including when navigating directly out of the authenticated console header).
+ */
+const REGULAR_USER_ALLOWED_PUBLIC_PATHS = new Set<string>([
+  '/',
+  '/pricing',
+  '/download',
+  '/contact',
+  '/r',
+  '/launcher-auth',
+  '/privacy-policy',
+  '/user-agreement',
+  '/sign-in',
+  '/sign-up',
+  '/register',
+  '/forgot-password',
+  '/reset',
+  '/user/reset',
+  '/otp',
+  '/oauth',
+  '/401',
+  '/403',
+  '/404',
+  '/500',
+  '/503',
+  '/setup',
+])
+
+const REGULAR_USER_ALLOWED_PUBLIC_PREFIXES = ['/pricing/'] as const
+
+const REGULAR_USER_ALLOWED_PUBLIC_PATTERNS = [/^\/oauth\/[^/]+$/] as const
+
 const ADMIN_ONLY_PUBLIC_PREFIXES = ['/about', '/rankings'] as const
 
 export function normalizePathname(rawPathname: string): string {
@@ -38,6 +71,19 @@ export function isRegularUserAllowedAuthenticatedPath(pathname: string): boolean
   return REGULAR_USER_ALLOWED_AUTHENTICATED_PATHS.has(normalized)
 }
 
+export function isRegularUserAllowedPublicOrAuthPath(pathname: string): boolean {
+  const normalized = normalizePathname(pathname)
+  if (REGULAR_USER_ALLOWED_PUBLIC_PATHS.has(normalized)) return true
+  if (
+    REGULAR_USER_ALLOWED_PUBLIC_PREFIXES.some((prefix) =>
+      normalized.startsWith(prefix),
+    )
+  ) {
+    return true
+  }
+  return REGULAR_USER_ALLOWED_PUBLIC_PATTERNS.some((re) => re.test(normalized))
+}
+
 export function isAdminOnlyPublicPath(pathname: string): boolean {
   const normalized = normalizePathname(pathname)
   return ADMIN_ONLY_PUBLIC_PREFIXES.some(
@@ -48,6 +94,8 @@ export function isAdminOnlyPublicPath(pathname: string): boolean {
 /**
  * Returns the redirect target if the user should be blocked from `pathname`,
  * or `null` if access is allowed.
+ * Note: Public/auth paths return `null` so transitioning out of `AuthenticatedLayout`
+ * via top-nav links (`/`, `/pricing`, `/download`, `/contact`, etc.) is never yanked back.
  */
 export function getRestrictedAuthenticatedRedirect(
   pathname: string,
@@ -55,6 +103,7 @@ export function getRestrictedAuthenticatedRedirect(
 ): '/dashboard/overview' | null {
   if (isAdminRole(role)) return null
   if (isRegularUserAllowedAuthenticatedPath(pathname)) return null
+  if (isRegularUserAllowedPublicOrAuthPath(pathname)) return null
   return '/dashboard/overview'
 }
 
