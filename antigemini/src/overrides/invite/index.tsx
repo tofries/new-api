@@ -369,7 +369,7 @@ export function InvitePage() {
     {
       num: '02',
       title: '好友注册领 300 分开写',
-      desc: '好友凭链接注册立得 300 积分（约官价 ¥15 一杯奶茶算力），完成首次调用你先得 +150 积分',
+      desc: '好友凭链接注册立得 300 积分（约官价 ¥15 一杯奶茶算力），好友完成首次调用后，双方各得 88 积分',
       icon: UserPlus,
     },
     {
@@ -424,7 +424,7 @@ export function InvitePage() {
                       <div className='flex flex-wrap items-center gap-2 text-xs'>
                         <span className='ag-gift-strip inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold'>
                           <Gift className='size-3.5 shrink-0' />
-                          好友注册得 300 分 · 首调你得 +150 分
+                          好友注册得 300 分 · 首调双方各得 88 分
                         </span>
                         <span className='bg-muted/70 text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-semibold'>
                           <TrendingUp className='size-3.5 shrink-0 text-amber-600' />
@@ -786,8 +786,8 @@ export function InvitePage() {
                   </div>
 
                   <div className='text-muted-foreground border-t bg-muted/25 px-4 py-2.5 text-[11px] sm:px-5'>
-                    另享激活礼：好友下载反基米启动器并完成 ≥1 次有效调用，你先稳拿{' '}
-                    <strong className='text-foreground font-mono'>+150 积分</strong>
+                    另享激活礼：好友下载反基米启动器并完成 ≥1 次有效调用，双方各得{' '}
+                    <strong className='text-foreground font-mono'>88 积分</strong>
                     （防空壳小号，实时到账）。
                   </div>
                 </Card>
