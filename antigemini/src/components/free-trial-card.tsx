@@ -2,25 +2,18 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
-  Check,
   Clock,
-  Copy,
   Download,
   Gift,
-  KeyRound,
-  Loader2,
   ShieldCheck,
   Sparkles,
   UserPlus,
 } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -100,10 +93,6 @@ function formatShortExpiry(iso: string | null): string {
 
 export function FreeTrialCard(props: { className?: string }) {
   const { data, isLoading } = useFreeTrialStatus()
-  const { copyToClipboard } = useCopyToClipboard({ notify: false })
-  const [issuingKey, setIssuingKey] = useState(false)
-  const [copiedKey, setCopiedKey] = useState(false)
-  const [maskedKey, setMaskedKey] = useState('')
 
   if (isLoading) {
     return (
@@ -115,8 +104,8 @@ export function FreeTrialCard(props: { className?: string }) {
           <Skeleton className='h-5 w-52' />
           <Skeleton className='h-4 w-full max-w-md' />
           <div className='flex gap-2'>
+            <Skeleton className='h-9 w-44' />
             <Skeleton className='h-9 w-36' />
-            <Skeleton className='h-9 w-40' />
           </div>
         </CardContent>
       </Card>
@@ -125,46 +114,6 @@ export function FreeTrialCard(props: { className?: string }) {
 
   // Hide cleanly when opening-week free trial is disabled on this environment
   if (!data || !data.enabled) return null
-
-  const handleCopyTrialKey = async () => {
-    if (issuingKey) return
-    setIssuingKey(true)
-    try {
-      const res = await api.post(
-        '/api/ag/free-trial/token',
-        {},
-        { skipErrorHandler: true },
-      )
-      const body = res?.data as
-        | {
-            success?: boolean
-            message?: string
-            data?: { apiKey?: string; keyMasked?: string }
-          }
-        | undefined
-      const fullKey = body?.data?.apiKey || ''
-      if (!body?.success || !fullKey) {
-        toast.error(body?.message || '获取免费体验密钥失败，请稍后重试')
-        return
-      }
-      if (body.data?.keyMasked) setMaskedKey(body.data.keyMasked)
-      const ok = await copyToClipboard(fullKey)
-      if (ok) {
-        setCopiedKey(true)
-        toast.success('已复制免费体验密钥（仅限 Luna 0 积分体验池，不扣正常积分）')
-        window.setTimeout(() => setCopiedKey(false), 2200)
-      } else {
-        toast.info('密钥已签发，请前往「API 密钥」页面复制「首周免费体验-Luna」')
-      }
-    } catch (err) {
-      const msg = (
-        err as { response?: { data?: { message?: string } } }
-      )?.response?.data?.message
-      toast.error(msg || '获取免费体验密钥失败，请稍后重试')
-    } finally {
-      setIssuingKey(false)
-    }
-  }
 
   const expiryStr = formatShortExpiry(data.expiresAt)
   const isActive = data.active && data.isWeChatBound
@@ -221,13 +170,6 @@ export function FreeTrialCard(props: { className?: string }) {
     )
   }
 
-  let copyButtonIcon = <KeyRound className='size-3.5' />
-  if (issuingKey) {
-    copyButtonIcon = <Loader2 className='size-3.5 animate-spin' />
-  } else if (copiedKey) {
-    copyButtonIcon = <Check className='size-3.5' />
-  }
-
   let actionButtons = (
     <Button
       size='sm'
@@ -242,16 +184,6 @@ export function FreeTrialCard(props: { className?: string }) {
   if (isActive) {
     actionButtons = (
       <>
-        <Button
-          size='sm'
-          onClick={() => void handleCopyTrialKey()}
-          disabled={issuingKey}
-          className='h-9 gap-1.5 px-4 text-xs font-bold shadow-xs'
-        >
-          {copyButtonIcon}
-          {copiedKey ? '已复制免费体验密钥' : '复制免费体验密钥'}
-        </Button>
-
         <Button
           size='sm'
           variant='secondary'
@@ -361,13 +293,6 @@ export function FreeTrialCard(props: { className?: string }) {
         {/* 突出清晰的主交互按钮区 */}
         <div className='flex flex-wrap items-center gap-2.5 pt-0.5'>
           {actionButtons}
-
-          {maskedKey ? (
-            <span className='text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px]'>
-              <Copy className='size-3' />
-              体验密钥：{maskedKey}
-            </span>
-          ) : null}
         </div>
       </CardContent>
     </Card>
