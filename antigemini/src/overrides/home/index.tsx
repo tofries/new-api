@@ -726,8 +726,8 @@ export function Home() {
               </div>
               <h3>新用户微信注册，免费用 7 天 Luna 体验模型</h3>
               <p>
-                <code>gpt-6-luna</code> 与 <code>gpt-5.6-luna</code>{' '}
-                走独立免费体验池，不扣正常积分；主力旗舰模型照常走标准池，两边互不打扰。每邀 1 位微信好友注册，额外 +1 天免费，且双方立得 88 积分。
+                专属免费模型 <code>gpt-6-luna-free</code> 与 <code>gpt-5.6-luna-free</code>{' '}
+                走独立免费体验池，不扣正常积分；正价版 <code>gpt-6-luna</code> 及主力旗舰模型照常走标准付费池，两套完全分开互不打扰。每邀 1 位微信好友注册，额外 +1 天免费，且双方立得 88 积分。
               </p>
             </div>
             <div className="mp-trial-actions">

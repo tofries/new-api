@@ -200,9 +200,9 @@ export function FreeTrialCard(props: { className?: string }) {
   if (isActive) {
     descriptionNode = (
       <>
-        反基米启动器已自动启用 0 积分分流：选{' '}
-        <strong className='text-foreground'>Luna 体验模型</strong>
-        走独立免费号池随便用、不扣正常积分；切换旗舰主力模型照常走标准付费池，两边互不打扰。
+        在 Codex 下拉框直接选带「<strong className='text-foreground'>免费体验</strong>」标识的专属模型（
+        <code className='font-mono text-[11px]'>-free</code>
+        ）即可走独立免费池随便用、不扣正常积分；正价版 Luna 与旗舰主力模型照常走标准付费池，两套完全分开互不打扰。
       </>
     )
   } else if (isExpired) {
