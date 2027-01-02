@@ -37,7 +37,9 @@
 .mp-btn svg { flex: none; }
 /* 正文和标题垫一层纸色，别让纸屑压字 */
 .mp-hero p, .mp-sec > h2 { width: fit-content; background: var(--paper); box-shadow: 0 0 0 8px var(--paper); }
-.mp-chip { display: inline-block; border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.mp-chip { display: inline-flex; align-items: center; gap: 6px; border: 2.5px solid var(--ink); border-radius: 999px; padding: 4px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.mp-offer-badge { margin-bottom: 14px; }
+.mp-offer-badge .mp-chip { box-shadow: 3px 3px 0 var(--ink); white-space: normal; }
 .mp-user-chip { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 
 .mp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; min-height: min(720px, calc(100dvh - 68px)); padding: 24px 0 40px; }
@@ -117,7 +119,14 @@
 
 .mp-sec { scroll-margin-top: 50px; padding: 84px 0 0; }
 .mp-card { background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: calc(8px + var(--lx)) calc(8px + var(--ly)) 0 var(--ink); }
-.mp-card.mp-yellow { background: var(--yellow); } .mp-card.mp-lilac { background: var(--lilac); }
+.mp-card.mp-yellow { background: var(--yellow); } .mp-card.mp-lilac { background: var(--lilac); } .mp-card.mp-teal { background: var(--teal); }
+.mp-trial-banner { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 28px; }
+.mp-trial-copy { flex: 1 1 420px; min-width: 0; }
+.mp-trial-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mp-trial-copy p { margin-top: 8px; font-size: 15px; line-height: 1.65; font-weight: 600; max-width: 58ch; }
+.mp-trial-copy code { padding: 1px 6px; border-radius: 6px; border: 2px solid var(--ink); background: #fff; font-size: 13px; font-weight: 800; }
+.mp-trial-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.mp-invite-sub { margin: -8px 0 16px; font-size: 13px; line-height: 1.55; font-weight: 600; }
 
 /* 下载大块 */
 .mp-slab { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; align-items: end; gap: 20px; padding: 0 44px 0 52px; border: 4px solid var(--ink); border-radius: 30px; box-shadow: calc(12px + var(--lx)) calc(12px + var(--ly)) 0 var(--ink);

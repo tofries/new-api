@@ -1,6 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Copy, Download, LayoutDashboard, LogOut } from 'lucide-react'
+import {
+  ArrowRight,
+  Copy,
+  Download,
+  LayoutDashboard,
+  LogOut,
+  Sparkles,
+  UserPlus,
+} from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -55,7 +63,15 @@ import { StepsTheater } from '../../memphis/StepsTheater'
 import '../../memphis/memphis.css'
 
 const DAY_SHAPES = ['circle', 'square', 'tri', 'half', 'circle', 'square', 'tri']
-const TICKER = ['不用 API Key', '不用配代理', '不用改配置', '登录就能用', '每天签到领积分']
+const TICKER = [
+  '首周特惠 · 微信注册 7 天免费用 Luna',
+  '邀微信好友 +1 天 & 各得 88 积分',
+  '不用 API Key',
+  '不用配代理',
+  '不用改配置',
+  '登录就能用',
+  '每天签到领积分',
+]
 
 type DayState = 'done' | 'today' | 'todo'
 
@@ -628,8 +644,16 @@ export function Home() {
       <main>
         <section className="mp-wrap mp-hero">
           <div>
+            <div className="mp-offer-badge">
+              <span className="mp-chip mp-teal">
+                <Sparkles size={14} strokeWidth={2.6} />
+                开业首周特惠 · 微信注册 7 天免费用 Luna 体验模型
+              </span>
+            </div>
             <Headline still={still} />
-            <p>不用懂 API Key，也不用折腾代理。装好启动器，登录后自动配好。</p>
+            <p>
+              不用懂 API Key，也不用折腾代理。装好启动器，微信登录即享 7 天免费体验模型，不扣正常积分。
+            </p>
             <div className="mp-row mp-cta">
               <button
                 type="button"
@@ -642,18 +666,15 @@ export function Home() {
                 {desktop ? `下载 ${INSTALLER_LABEL[key].os} 版` : '下载启动器'}
               </button>
               {user ? (
-                <Link to="/dashboard" className="mp-btn mp-white mp-lg">
+                <Link to="/dashboard" className="mp-btn mp-pink mp-lg">
                   <LayoutDashboard size={20} strokeWidth={2.6} />
                   进入控制台
                 </Link>
               ) : (
-                <button
-                  type="button"
-                  className="mp-btn mp-white mp-lg"
-                  onClick={() => scrollToSection('mp-steps')}
-                >
-                  看看怎么用
-                </button>
+                <Link to="/sign-in" className="mp-btn mp-pink mp-lg">
+                  <Sparkles size={20} strokeWidth={2.6} />
+                  微信注册领 7 天免费
+                </Link>
               )}
             </div>
           </div>
@@ -696,7 +717,37 @@ export function Home() {
         </section>
 
         <section id="mp-points" className="mp-wrap mp-sec">
-          <h2>积分不够，签到来凑</h2>
+          <h2>首周特惠 &amp; 积分福利</h2>
+          <div className="mp-card mp-teal mp-pad mp-trial-banner" data-drop>
+            <div className="mp-trial-copy">
+              <div className="mp-trial-tags">
+                <span className="mp-chip mp-yellow">开业首周特惠</span>
+                <span className="mp-chip mp-white">独立免费号池 · 0 积分</span>
+              </div>
+              <h3>新用户微信注册，免费用 7 天 Luna 体验模型</h3>
+              <p>
+                <code>gpt-6-luna</code> 与 <code>gpt-5.6-luna</code>{' '}
+                走独立免费体验池，不扣正常积分；主力旗舰模型照常走标准池，两边互不打扰。每邀 1 位微信好友注册，额外 +1 天免费，且双方立得 88 积分。
+              </p>
+            </div>
+            <div className="mp-trial-actions">
+              <Link
+                to={user ? '/dashboard' : '/sign-in'}
+                className="mp-btn mp-yellow"
+              >
+                <Sparkles size={18} strokeWidth={2.6} />
+                {user ? '查看我的 7 天免费体验' : '微信注册立领 7 天免费'}
+                <ArrowRight size={17} strokeWidth={2.6} />
+              </Link>
+              <Link
+                to={(user ? '/invite' : '/sign-in') as never}
+                className="mp-btn mp-white"
+              >
+                <UserPlus size={18} strokeWidth={2.6} />
+                邀微信好友 +1 天 &amp; 各得 88 分
+              </Link>
+            </div>
+          </div>
           <div className="mp-points">
             <div className="mp-card mp-yellow mp-pad" data-drop>
               <h3>连签 7 天，集满一排积木</h3>
@@ -722,16 +773,27 @@ export function Home() {
               </button>
             </div>
             <div className="mp-card mp-lilac mp-pad" data-drop>
-              <h3>拉室友，双方都有积分</h3>
+              <h3>拉微信好友，双方各得 88 积分 + 送 1 天免费</h3>
               <p className="mp-link">{inviteLink}</p>
-              <button
-                type="button"
-                className="mp-btn mp-white"
-                onClick={handleCopyInvite}
-              >
-                <Copy size={17} strokeWidth={2.6} />
-                {user ? '复制邀请链接' : '登录拿链接'}
-              </button>
+              <p className="mp-invite-sub">
+                双方均为微信注册额外加赠 1 天免费 Luna，启动器余额实时可见 +88 积分，原有首充返利照常叠加。
+              </p>
+              <div className="mp-row" style={{ flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="mp-btn mp-yellow"
+                  onClick={handleCopyInvite}
+                >
+                  <Copy size={17} strokeWidth={2.6} />
+                  {user ? '复制邀请链接' : '登录拿邀请链接'}
+                </button>
+                {user ? (
+                  <Link to={'/invite' as never} className="mp-btn mp-white mp-sm">
+                    邀请详情
+                    <ArrowRight size={15} strokeWidth={2.6} />
+                  </Link>
+                ) : null}
+              </div>
             </div>
             <form
               className="mp-card mp-pad"

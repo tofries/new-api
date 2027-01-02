@@ -374,7 +374,7 @@ export function AuthPage({ redirectTo }: { redirectTo?: string }) {
         </button>
         {ways.open && (
           <p className='ag-auth-center'>
-            <span className='ag-auth-gift'>新用户送 300 积分</span>
+            <span className='ag-auth-gift'>开业首周 · 微信注册领 7 天免费 Luna + 300 积分</span>
           </p>
         )}
         {problem}

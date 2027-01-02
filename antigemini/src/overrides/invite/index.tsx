@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowRightLeft,
   Award,
+  CalendarPlus,
   Check,
   Copy,
   Crown,
@@ -41,6 +42,7 @@ import { formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { FreeTrialCard, type FreeTrialStatusData } from '../../components/free-trial-card'
 import { MemberBadge } from '../../components/member-badge'
 import {
   DEFAULT_QUOTA_PER_UNIT,
@@ -79,6 +81,9 @@ interface InviteeRow {
   firstRechargeCny: number
   pointsRewarded: number
   growthRewarded: number
+  dualPointsRewarded?: boolean
+  trialDayRewarded?: boolean
+  isWeChatRegistered?: boolean
   updatedAt: string
 }
 
@@ -87,10 +92,15 @@ interface InviteSummaryResponse {
   registeredCount: number
   activatedCount: number
   paidCount: number
+  wechatInvitedCount?: number
+  freeTrialDaysEarned?: number
   totalPointsEarned: number
   totalGrowthEarned: number
   registerGiftPoints: number
+  dualRegisterRewardPoints?: number
   activationRewardPoints: number
+  freeTrialBonusDaysPerInvite?: number
+  freeTrial?: FreeTrialStatusData | null
   rewardTiers: InviteRewardTier[]
   milestones: InviteMilestone[]
   invitees: InviteeRow[]
@@ -238,13 +248,10 @@ export function InvitePage() {
     const ok = await copyToClipboard(value)
     if (ok) {
       setCopiedKey(kind)
-      toast.success(
-        kind === 'link'
-          ? '已复制专属邀请链接'
-          : kind === 'code'
-            ? '已复制邀请码'
-            : '已复制分享文案，可直接粘贴到宿舍群/朋友圈',
-      )
+      let copyMsg = '已复制分享文案，可直接粘贴到宿舍群/朋友圈'
+      if (kind === 'link') copyMsg = '已复制专属邀请链接'
+      else if (kind === 'code') copyMsg = '已复制邀请码'
+      toast.success(copyMsg)
       window.setTimeout(() => {
         setCopiedKey((curr) => (curr === kind ? null : curr))
       }, 1800)
@@ -315,9 +322,13 @@ export function InvitePage() {
   const rewardTiers = inviteSummary?.rewardTiers ?? FALLBACK_REWARD_TIERS
   const milestones = inviteSummary?.milestones ?? FALLBACK_MILESTONES
   const invitees = inviteSummary?.invitees ?? []
+  const dualRewardPoints = inviteSummary?.dualRegisterRewardPoints ?? 88
+  const freeTrialBonusPerInvite = inviteSummary?.freeTrialBonusDaysPerInvite ?? 1
+  const freeTrialDaysEarned = inviteSummary?.freeTrialDaysEarned ?? 0
+  const freeTrialEnabled = inviteSummary?.freeTrial?.enabled !== false
 
   const shareBlurb = affiliateLink
-    ? `写课设/毕设直接冲反基米启动器，免梯子零配置直连写代码：点我链接注册立领 300 积分（约官价 ¥15 一杯奶茶算力）${affiliateLink}`
+    ? `写课设/毕设直接冲反基米启动器，免梯子零配置直连写代码：点我链接微信注册立领 7 天免费用 Luna 体验模型 + 388 积分（含新人 300 分 + 双方各得 88 分）${affiliateLink}`
     : ''
 
   const milestoneProgressPct = Math.min(100, Math.round((paidCount / 10) * 100))
@@ -346,14 +357,17 @@ export function InvitePage() {
     {
       label: '累计邀请积分',
       value: `${totalPointsEarned.toLocaleString()} 积分`,
-      description: '含激活奖、首充返利与里程碑',
+      description: `含注册双方各 +${dualRewardPoints} 分、首充返利与里程碑`,
       icon: Gift,
       tone: 'success',
     },
     {
       label: '累计赚取成长值',
       value: `+${totalGrowthEarned}`,
-      description: '永久计入会员等级，不掉级',
+      description:
+        freeTrialEnabled && freeTrialDaysEarned > 0
+          ? `永久不掉级 · 已额外加赠 +${freeTrialDaysEarned} 天免费 Luna`
+          : '永久计入会员等级，不掉级',
       icon: TrendingUp,
       tone: 'chart-3',
     },
@@ -362,20 +376,20 @@ export function InvitePage() {
   const steps = [
     {
       num: '01',
-      title: '发专属链接给室友',
+      title: '发专属链接给微信好友',
       desc: '一键复制链接或分享文案发给宿舍群、课设搭档或实验室同学',
       icon: Link2,
     },
     {
       num: '02',
-      title: '好友注册领 300 分开写',
-      desc: '好友凭链接注册立得 300 积分（约官价 ¥15 一杯奶茶算力），好友完成首次调用后，双方各得 88 积分',
+      title: `微信注册立得 300 分 + 双方各得 ${dualRewardPoints} 积分`,
+      desc: `好友凭链接微信注册即领 300 积分 + 7 天免费体验模型，你与好友同步实时到账 ${dualRewardPoints} 积分（官网与启动器均立即可见）；双方均为微信注册还为你额外 +${freeTrialBonusPerInvite} 天免费体验`,
       icon: UserPlus,
     },
     {
       num: '03',
-      title: '首充到账积分 + 成长值',
-      desc: '好友首充 ¥38 主力卡，你立得 1,000 积分（约官价 ¥50 算力）+ 15 成长值，叠满里程碑免费冲高阶会员',
+      title: '首充照常返积分 + 成长值（原有福利不变）',
+      desc: '好友首充 ¥38 主力卡，你仍立得 1,000 积分（约官价 ¥50 算力）+ 15 成长值，叠满里程碑免费冲高阶会员',
       icon: Sparkles,
     },
   ]
@@ -411,12 +425,10 @@ export function InvitePage() {
 
                       <div>
                         <h2 className='text-xl font-black tracking-tight sm:text-2xl'>
-                          邀好友注册送一杯奶茶算力，首充再返 1,000 积分
+                          邀微信好友注册双方各得 {dualRewardPoints} 积分 + 送 {freeTrialBonusPerInvite} 天免费 Luna，首充再返 1,000 积分
                         </h2>
                         <p className='text-muted-foreground mt-1.5 text-xs leading-relaxed sm:text-sm'>
-                          好友凭你的链接注册立领 <strong className='text-foreground'>300 积分</strong>（约官价 ¥15 算力），首充 ¥38 主力卡你立得{' '}
-                          <strong className='text-foreground'>1,000 积分 + 15 成长值</strong>，叠满人数里程碑最高再领{' '}
-                          <strong className='text-foreground'>8,300 积分 + 110 成长值</strong>。
+                          原有正式邀请福利全部保留：好友微信注册立领 <strong className='text-foreground'>300 积分 + 7 天免费体验 Luna</strong>，注册即刻<strong className='text-foreground'>双方各到账 {dualRewardPoints} 积分</strong>（启动器余额实时同步），双方均为微信注册再为你<strong className='text-foreground'>额外 +{freeTrialBonusPerInvite} 天免费体验</strong>；好友首充 ¥38 主力卡仍返 <strong className='text-foreground'>1,000 积分 + 15 成长值</strong>。
                         </p>
                       </div>
 
@@ -424,11 +436,18 @@ export function InvitePage() {
                       <div className='flex flex-wrap items-center gap-2 text-xs'>
                         <span className='ag-gift-strip inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold'>
                           <Gift className='size-3.5 shrink-0' />
-                          好友注册得 300 分 · 首调双方各得 88 分
+                          微信注册：双方各得 +{dualRewardPoints} 积分（启动器可见）
                         </span>
+                        {freeTrialEnabled ? (
+                          <span className='inline-flex items-center gap-1.5 rounded-lg border border-emerald-600/40 bg-emerald-50 px-2.5 py-1.5 font-semibold text-emerald-900 dark:border-emerald-400/35 dark:bg-emerald-950/45 dark:text-emerald-200'>
+                            <CalendarPlus className='size-3.5 shrink-0' />
+                            首周加码：每邀 1 位微信好友 +{freeTrialBonusPerInvite} 天免费 Luna
+                            {freeTrialDaysEarned > 0 ? `（已赚 +${freeTrialDaysEarned} 天）` : ''}
+                          </span>
+                        ) : null}
                         <span className='bg-muted/70 text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-semibold'>
                           <TrendingUp className='size-3.5 shrink-0 text-amber-600' />
-                          好友首充 ¥38 → +1,000 分 & +15 成长值
+                          好友首充 ¥38 → +1,000 分 &amp; +15 成长值
                         </span>
                       </div>
                     </div>
@@ -464,7 +483,7 @@ export function InvitePage() {
                             className='bg-card h-10 min-w-0 flex-1 font-mono text-xs'
                           />
                           <Button
-                            className='h-10 shrink-0 gap-1.5 px-4 text-xs'
+                            className='h-10 shrink-0 gap-1.5 border-2 border-neutral-900 bg-[#ffd23f] px-5 text-xs font-black text-neutral-950 hover:bg-[#ffdc66] dark:border-amber-400'
                             onClick={() => void handleCopy('link', affiliateLink)}
                           >
                             {copiedKey === 'link' ? (
@@ -472,7 +491,7 @@ export function InvitePage() {
                             ) : (
                               <Copy className='size-3.5' />
                             )}
-                            {copiedKey === 'link' ? '已复制链接' : '复制邀请链接'}
+                            {copiedKey === 'link' ? '已复制邀请链接' : '一键复制邀请链接'}
                           </Button>
                         </div>
                       )}
@@ -538,6 +557,11 @@ export function InvitePage() {
                   </div>
                 </CardContent>
               </Card>
+            </CardStaggerItem>
+
+            {/* 1b. 首周免费体验状态联动卡片 */}
+            <CardStaggerItem>
+              <FreeTrialCard />
             </CardStaggerItem>
 
             {/* 2. 四项核心邀请数据卡片 + 原生待划转奖励条 */}
@@ -638,17 +662,35 @@ export function InvitePage() {
                     data-invite-milestones='true'
                     className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'
                   >
-                    {milestones.map((m) => (
+                    {milestones.map((m) => {
+                      let cardTone = 'border-border/50 bg-muted/20'
+                      if (m.canClaim) {
+                        cardTone =
+                          'border-neutral-900 bg-amber-50/90 dark:border-amber-400 dark:bg-amber-950/35'
+                      } else if (m.claimed) {
+                        cardTone =
+                          'border-emerald-500/35 bg-emerald-50/40 dark:bg-emerald-950/20'
+                      }
+
+                      let badgeTone = 'bg-muted text-muted-foreground'
+                      let badgeLabel = `差 ${m.remaining} 人`
+                      if (m.claimed) {
+                        badgeTone =
+                          'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        badgeLabel = '已领取'
+                      } else if (m.canClaim) {
+                        badgeTone =
+                          'bg-neutral-900 text-amber-300 dark:bg-amber-300 dark:text-neutral-950'
+                        badgeLabel = '可领取'
+                      }
+
+                      return (
                       <div
                         key={m.count}
                         data-milestone-card={m.count}
                         className={cn(
                           'flex flex-col justify-between gap-3 rounded-xl border-2 p-3.5 transition-colors',
-                          m.canClaim
-                            ? 'border-neutral-900 bg-amber-50/90 dark:border-amber-400 dark:bg-amber-950/35'
-                            : m.claimed
-                              ? 'border-emerald-500/35 bg-emerald-50/40 dark:bg-emerald-950/20'
-                              : 'border-border/50 bg-muted/20',
+                          cardTone,
                         )}
                       >
                         <div className='space-y-2'>
@@ -659,18 +701,10 @@ export function InvitePage() {
                             <span
                               className={cn(
                                 'rounded-md px-2 py-0.5 text-[10px] font-bold',
-                                m.claimed
-                                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                  : m.canClaim
-                                    ? 'bg-neutral-900 text-amber-300 dark:bg-amber-300 dark:text-neutral-950'
-                                    : 'bg-muted text-muted-foreground',
+                                badgeTone,
                               )}
                             >
-                              {m.claimed
-                                ? '已领取'
-                                : m.canClaim
-                                  ? '可领取'
-                                  : `差 ${m.remaining} 人`}
+                              {badgeLabel}
                             </span>
                           </div>
 
@@ -713,7 +747,8 @@ export function InvitePage() {
                           </div>
                         )}
                       </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 </CardContent>
               </Card>
@@ -786,9 +821,11 @@ export function InvitePage() {
                   </div>
 
                   <div className='text-muted-foreground border-t bg-muted/25 px-4 py-2.5 text-[11px] sm:px-5'>
-                    另享激活礼：好友下载反基米启动器并完成 ≥1 次有效调用，双方各得{' '}
-                    <strong className='text-foreground font-mono'>88 积分</strong>
-                    （防空壳小号，实时到账）。
+                    注册即享双端加码：好友凭你的链接通过微信注册成功，双方同步实时到账{' '}
+                    <strong className='text-foreground font-mono'>+{dualRewardPoints} 积分</strong>
+                    （官网与启动器均可立即查看），且双方均为微信注册时额外为你加赠{' '}
+                    <strong className='text-foreground font-mono'>+{freeTrialBonusPerInvite} 天</strong>{' '}
+                    Luna 免费体验（独立体验池，不扣正常积分）。
                   </div>
                 </Card>
 
@@ -856,12 +893,17 @@ export function InvitePage() {
                   {invitees.length > 0 ? (
                     <div className='divide-y'>
                       {invitees.map((row) => {
-                        const stageLabel =
-                          row.stage === 'first_recharged'
-                            ? `已首充 ¥${row.firstRechargeCny}`
-                            : row.stage === 'activated'
-                              ? '已激活调用'
-                              : '已注册'
+                        let stageLabel = '已注册'
+                        let stageTone = 'bg-muted text-muted-foreground'
+                        if (row.stage === 'first_recharged') {
+                          stageLabel = `已首充 ¥${row.firstRechargeCny}`
+                          stageTone =
+                            'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        } else if (row.stage === 'activated') {
+                          stageLabel = '已激活调用'
+                          stageTone =
+                            'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300'
+                        }
                         return (
                           <div
                             key={row.id}
@@ -874,11 +916,7 @@ export function InvitePage() {
                               <span
                                 className={cn(
                                   'rounded-md px-2 py-0.5 text-[11px] font-bold',
-                                  row.stage === 'first_recharged'
-                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                    : row.stage === 'activated'
-                                      ? 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300'
-                                      : 'bg-muted text-muted-foreground',
+                                  stageTone,
                                 )}
                               >
                                 {stageLabel}
@@ -888,7 +926,12 @@ export function InvitePage() {
                               </span>
                             </div>
 
-                            <div className='flex items-center gap-2 font-mono text-xs font-bold tabular-nums'>
+                            <div className='flex flex-wrap items-center gap-2 font-mono text-xs font-bold tabular-nums'>
+                              {row.trialDayRewarded ? (
+                                <span className='rounded-md bg-teal-100 px-2 py-0.5 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'>
+                                  +{freeTrialBonusPerInvite} 天免费体验
+                                </span>
+                              ) : null}
                               {row.pointsRewarded > 0 ? (
                                 <span className='rounded-md bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'>
                                   +{row.pointsRewarded.toLocaleString()} 积分

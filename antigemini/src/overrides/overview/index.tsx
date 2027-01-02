@@ -43,6 +43,7 @@ import { getRoleLabel, ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { MemberBadge } from '../../components/member-badge'
+import { FreeTrialCard } from '../../components/free-trial-card'
 import { TieredCheckinCard } from '../../components/tiered-checkin-card'
 import { useMemberState } from '../../memphis/membership'
 
@@ -237,18 +238,17 @@ function InviteQuickCard({ profile }: { profile: UserProfile | null }) {
             </IconBadge>
             <div className='min-w-0'>
               <h3 className='text-base font-semibold tracking-tight'>
-                邀好友赚积分 &amp; 成长值
+                邀微信好友赚积分 &amp; 免费时长
               </h3>
               <p className='text-muted-foreground mt-0.5 text-xs'>
-                好友首充 ¥38 返 1,000 积分 + 15 成长值 · 已邀 {affCount} 人
+                微信注册双方各得 88 积分 + 送 1 天免费 Luna · 首充 ¥38 仍返 1,000 积分 · 已邀 {affCount} 人
                 {affQuota > 0 ? ` · 待转入 ${formatQuota(affQuota)}` : ''}
               </p>
             </div>
           </div>
           <Button
-            variant='outline'
             size='sm'
-            className='h-8 shrink-0 gap-1 text-xs'
+            className='h-8 shrink-0 gap-1 text-xs font-bold'
             render={<Link to={'/invite' as never} />}
           >
             去邀请
@@ -343,6 +343,7 @@ function StudentOverviewDashboard() {
           <CardStaggerItem>
             <div className='grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start'>
               <div className='order-2 space-y-4 sm:space-y-5 xl:order-1'>
+                <FreeTrialCard />
                 <SummaryCards />
                 <QuickShortcutsCard />
 

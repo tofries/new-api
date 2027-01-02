@@ -1,9 +1,12 @@
+import { toast } from 'sonner'
+
 import {
   getAffiliateCode,
   saveAffiliateCode,
 } from '@/features/auth/lib/storage'
 import type { SystemStatus } from '@/features/auth/types'
-import { api } from '@/lib/api'
+import { api, getSelf } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth-store'
 
 const quiet = { skipAuthRefresh: true, skipErrorHandler: true } as const
 
@@ -27,7 +30,28 @@ export async function bindInviter(): Promise<void> {
   if (!affCode) return
   try {
     const res = await api.post('/api/ag/invite/bind', { affCode }, quiet)
-    if (res.data?.data?.bound) saveAffiliateCode('')
+    const data = res.data?.data as
+      | {
+          bound?: boolean
+          inviteePointsCredited?: number
+          dualBonusPoints?: number
+        }
+      | undefined
+    if (data?.bound) {
+      saveAffiliateCode('')
+      const bonus = Number(data.inviteePointsCredited || data.dualBonusPoints || 0)
+      if (bonus > 0) {
+        toast.success(`已绑定好友邀请：你与好友各获赠 +${bonus} 积分，已实时到账！`)
+        void getSelf()
+          .then((selfRes) => {
+            if (selfRes?.success && selfRes.data) {
+              const store = useAuthStore.getState().auth
+              store.setUser({ ...(store.user ?? selfRes.data), ...selfRes.data })
+            }
+          })
+          .catch(() => {})
+      }
+    }
   } catch {
     // Signing in matters more than the invite.
   }
